@@ -2,8 +2,10 @@
    AFRILOVA - Fonction de notification de paiement
    Fichier : webhook/index.js
    Reçoit la notification SIGNÉE d'un service de paiement
-   (SenePay ou BKApay) et crédite les points d'une commande
-   payée. Chaque service a son propre secret de signature.
+   (SenePay ou BKApay) et active le PREMIUM d'une commande
+   payée. Les anciennes commandes de points encore en
+   attente sont honorées pendant la transition.
+   Chaque service a son propre secret de signature.
    ===================================================== */
 
 import { Client, Databases, ID, Query } from "node-appwrite";
@@ -21,6 +23,7 @@ const DATABASE_ID =
 
 const TABLE_TRANSACTIONS = "transactions";
 const TABLE_POINTS = "points";
+const TABLE_ABONNEMENTS = "abonnements";
 
 // Secrets de signature (variables secrètes de la fonction)
 const SENEPAY_SECRET = process.env.SENEPAY_WEBHOOK_SECRET;
@@ -28,6 +31,8 @@ const BKAPAY_SECRET = process.env.BKAPAY_WEBHOOK_SECRET;
 
 // Devise attendue pour toutes les commandes
 const DEVISE_ATTENDUE = "XOF";
+
+const UN_JOUR = 24 * 60 * 60 * 1000;
 
 /* ---------- Utilitaires ---------- */
 
@@ -54,7 +59,61 @@ function signatureValide(corpsBrut, signature, secret) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/* ---------- Points ---------- */
+/* ---------- Premium ---------- */
+
+// Prolonge le premium : repart de la date d'expiration si déjà premium,
+// sinon d'aujourd'hui
+async function activerPremium(userId, jours) {
+  jours = Number(jours);
+
+  if (!Number.isInteger(jours) || jours <= 0 || jours > 400) {
+    throw new Error("Durée premium invalide.");
+  }
+
+  const resultat = await databases.listDocuments(
+    DATABASE_ID,
+    TABLE_ABONNEMENTS,
+    [
+      Query.equal("userId", userId),
+      Query.limit(1),
+    ]
+  );
+
+  const existant = resultat.documents[0] || null;
+
+  const maintenant = Date.now();
+  const finActuelle = existant
+    ? new Date(existant.premiumJusqua).getTime()
+    : 0;
+
+  const base =
+    Number.isFinite(finActuelle) && finActuelle > maintenant
+      ? finActuelle
+      : maintenant;
+
+  const premiumJusqua = new Date(base + jours * UN_JOUR).toISOString();
+
+  if (!existant) {
+    return databases.createDocument(
+      DATABASE_ID,
+      TABLE_ABONNEMENTS,
+      ID.unique(),
+      {
+        userId,
+        premiumJusqua,
+      }
+    );
+  }
+
+  return databases.updateDocument(
+    DATABASE_ID,
+    TABLE_ABONNEMENTS,
+    existant.$id,
+    { premiumJusqua }
+  );
+}
+
+/* ---------- Points (transition : anciennes commandes) ---------- */
 
 // Lit le compte de points d'un utilisateur (ou null)
 async function getPoints(userId) {
@@ -218,7 +277,7 @@ export default async ({ req, res, log, error }) => {
       return res.json({ received: true, statut: "echoue" });
     }
 
-    // Seul un paiement réussi crédite des points
+    // Seul un paiement réussi active le premium
     if (!resume.reussi) {
       return res.json({ received: true, ignore: "événement inconnu" });
     }
@@ -238,7 +297,7 @@ export default async ({ req, res, log, error }) => {
       return res.json({ received: true, ignore: "incohérent" });
     }
 
-    // On marque la commande confirmée AVANT de créditer
+    // On marque la commande confirmée AVANT d'accorder l'avantage
     await databases.updateDocument(
       DATABASE_ID,
       TABLE_TRANSACTIONS,
@@ -251,9 +310,15 @@ export default async ({ req, res, log, error }) => {
     );
 
     try {
-      await addPoints(commande.userId, commande.nombrePoints);
+      if (Number(commande.joursPremium) > 0) {
+        // Nouvelle commande : abonnement premium
+        await activerPremium(commande.userId, commande.joursPremium);
+      } else {
+        // Ancienne commande de points encore en attente
+        await addPoints(commande.userId, commande.nombrePoints);
+      }
     } catch (e) {
-      // Échec du crédit : on remet en attente pour que le service réessaie
+      // Échec : on remet en attente pour que le service réessaie
       await databases.updateDocument(
         DATABASE_ID,
         TABLE_TRANSACTIONS,
@@ -264,7 +329,11 @@ export default async ({ req, res, log, error }) => {
       throw e;
     }
 
-    log("Points crédités : commande " + commande.$id);
+    log(
+      (Number(commande.joursPremium) > 0
+        ? "Premium activé : commande "
+        : "Points crédités : commande ") + commande.$id
+    );
 
     return res.json({ received: true, statut: "confirme" });
   } catch (e) {
