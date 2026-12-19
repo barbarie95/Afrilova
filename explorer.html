@@ -41,6 +41,15 @@ header{
  border-radius:20px;font-size:13px;font-weight:bold;white-space:nowrap
 }
 
+a.solde{color:#fff;text-decoration:none;display:inline-block}
+a.solde.premium{background:#ffd76a40;border-color:#ffd76a99}
+.pub{padding:14px}
+.pub-label{font-size:10px;color:var(--g);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.pub-maison{text-align:center;padding:8px 4px 4px}
+.pub-maison h3{font-size:16px;margin-bottom:6px;color:var(--t)}
+.pub-maison p{font-size:13px;color:var(--g);line-height:1.5;margin-bottom:12px}
+.pub-maison a{display:block;background:var(--v);color:#fff;text-decoration:none;font-weight:bold;padding:12px;border-radius:12px}
+
 /* ===== Contenu ===== */
 .container{width:100%;max-width:700px;margin:auto;padding:18px 14px 30px}
 h1{font-size:24px;margin-bottom:8px;color:#087557;animation:in .5s}
@@ -170,8 +179,8 @@ h1{font-size:24px;margin-bottom:8px;color:#087557;animation:in .5s}
    <img class="logo-img" src="logo.png" alt="Logo Afrilova" onerror="this.style.display='none'">
    <div class="logo">Afrilova ❤️</div>
   </div>
-  <!-- MODIFIÉ : solde affiché avec 💎, comme sur l'accueil (rempli par le script) -->
-  <div class="solde" id="pointsBalance">💎 — point</div>
+  <!-- MODIFIÉ : badge Gratuit / Premium (remplace le solde de points) -->
+  <a class="solde" id="badgePlan" href="profil.html">Gratuit</a>
  </div>
 </header>
 
@@ -224,6 +233,7 @@ h1{font-size:24px;margin-bottom:8px;color:#087557;animation:in .5s}
 
 <!-- SDK APPWRITE (CDN) -->
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
+<script src="pubs.js"></script>
 
 <script>
 
@@ -239,7 +249,7 @@ const APPWRITE_BUCKET_PHOTOS = "6aad2a754e0e095d6a9a";
 const TABLE_PAYS = "pays";
 const TABLE_VILLES = "villes";
 const TABLE_PROFILS = "6aac2b35002a0debbb85";
-const TABLE_POINTS = "points";
+const TABLE_ABONNEMENTS = "abonnements";
 const TABLE_BLOCAGES = "blocages";
 
 const client = new Appwrite.Client();
@@ -436,42 +446,46 @@ function nomVille(villeId) {
 
 
 /* ==========================================
-   SOLDE DE POINTS (affiché comme sur l'accueil)
+   ABONNEMENT : Gratuit / Premium
 ========================================== */
 
-// MODIFIÉ : "💎 3 points" / "💎 1 point"
-function afficherSolde(nombre) {
+let estPremium = false;
 
-  const badge = document.getElementById("pointsBalance");
+function afficherPlan(premium) {
+
+  estPremium = Boolean(premium);
+
+  const badge = document.getElementById("badgePlan");
 
   if (!badge) return;
 
-  const n = Number(nombre) || 0;
-
-  badge.textContent = "💎 " + n + (n === 1 ? " point" : " points");
+  badge.textContent = estPremium ? "✨ Premium" : "Gratuit";
+  badge.classList.toggle("premium", estPremium);
 
 }
 
-async function chargerSoldePoints() {
+async function chargerStatut() {
 
   try {
 
     const reponse = await tablesDB.listRows({
       databaseId: APPWRITE_DATABASE_ID,
-      tableId: TABLE_POINTS,
+      tableId: TABLE_ABONNEMENTS,
       queries: [
         Appwrite.Query.equal("userId", utilisateurConnecte.$id),
         Appwrite.Query.limit(1)
       ]
     });
 
-    afficherSolde(reponse.total > 0 ? (reponse.rows[0].solde || 0) : 0);
+    const fin = reponse.total > 0 ? reponse.rows[0].premiumJusqua : null;
+
+    afficherPlan(Boolean(fin) && new Date(fin).getTime() > Date.now());
 
   } catch (erreur) {
 
-    console.error("Erreur chargement solde :", erreur);
+    console.error("Erreur chargement abonnement :", erreur);
 
-    afficherSolde(0);
+    afficherPlan(false);
 
   }
 
@@ -509,7 +523,7 @@ async function chargerBlocagesEmis() {
 /* ==========================================
    UTILISATEUR CONNECTÉ
    Si personne n'est connecté : pas de filtrage
-   et le solde affiché est 0.
+   et le badge affiche « Gratuit ».
 ========================================== */
 
 async function chargerUtilisateur() {
@@ -518,7 +532,7 @@ async function chargerUtilisateur() {
 
     utilisateurConnecte = await account.get();
 
-    await chargerSoldePoints();
+    await chargerStatut();
     await chargerBlocagesEmis();
 
   } catch (erreur) {
@@ -526,7 +540,7 @@ async function chargerUtilisateur() {
     utilisateurConnecte = null;
     blocagesEmis = [];
 
-    afficherSolde(0);
+    afficherPlan(false);
 
   }
 
@@ -682,7 +696,7 @@ function afficherProfils(liste) {
     return;
   }
 
-  section.innerHTML = liste.map(function (profil, i) {
+  section.innerHTML = melangerPublicites(liste.map(function (profil, i) {
 
     const url = urlPhoto(profil.photoPrincipale);
 
@@ -737,9 +751,11 @@ function afficherProfils(liste) {
 
     `;
 
-  }).join("");
+  }), estPremium, "profile-card");
 
   animerCartes();
+
+  if (!estPremium) activerPublicites("profilesSection");
 
 }
 
@@ -755,7 +771,7 @@ document.addEventListener(
     await chargerPays();
     await chargerToutesLesVilles();
 
-    // Solde réel et blocages, avant l'affichage des profils
+    // Statut Premium et blocages, avant l'affichage des profils
     await chargerUtilisateur();
 
     await chargerProfils();
