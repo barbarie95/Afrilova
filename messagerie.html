@@ -49,6 +49,20 @@ header{
   padding:8px 12px;
   border-radius:20px;
   font-weight:bold;
+  color:#fff;
+  text-decoration:none;
+  display:inline-block;
+}
+.points.premium{background:#ffd76a40;border:1px solid #ffd76a99}
+.prio{
+  display:inline-block;
+  margin-top:5px;
+  background:#fff3cd;
+  color:#8a6100;
+  font-size:11px;
+  font-weight:bold;
+  padding:3px 9px;
+  border-radius:20px;
 }
 
 main{
@@ -466,7 +480,7 @@ main{
 <header>
   <div class="header-inner">
     <div class="logo">💚 Afrilova</div>
-    <div class="points">💰 <span id="soldePoints">0</span> point(s)</div>
+    <a class="points" id="badgePlan" href="profil.html">Gratuit</a>
   </div>
 </header>
 
@@ -567,8 +581,8 @@ main{
 
     <div class="aide-body">
 
-      <div class="aide-info">
-        💎 L'aide utilise <strong>1 point</strong> pour générer des suggestions.
+      <div class="aide-info" id="aideInfo">
+        ✨ L'aide à la discussion est incluse dans Premium.
       </div>
 
       <textarea
@@ -656,7 +670,7 @@ const FUNCTION_ID="6aaf8d3fdb99e41f0aaf";
 const TABLE_PROFILS="6aac2b35002a0debbb85";
 const TABLE_PAYS="pays";
 const TABLE_VILLES="villes";
-const TABLE_POINTS="points";
+const TABLE_ABONNEMENTS="abonnements";
 const TABLE_DEMANDES="demandes";
 const TABLE_CONVERSATIONS="conversations";
 const TABLE_MESSAGES="messages";
@@ -672,6 +686,7 @@ const storage=new Appwrite.Storage(client);
 const functions=new Appwrite.Functions(client);
 
 let utilisateurConnecte=null;
+let estPremium=false;
 let paysDisponibles=[];
 let villesDisponibles=[];
 let profilsCache={};
@@ -778,7 +793,7 @@ async function chargerEtatConnexion(){
       await appelerFonction({action:"expirerDemandes"});
     }catch(e){}
 
-    await chargerSoldePoints();
+    await chargerStatut();
     await chargerBlocagesEmis();
     await chargerDemandes();
     await chargerDiscussions();
@@ -790,24 +805,30 @@ async function chargerEtatConnexion(){
   }
 }
 
-async function chargerSoldePoints(){
-  if(!utilisateurConnecte)return;
+async function chargerStatut(){
+  estPremium=false;
 
-  try{
-    const r=await tablesDB.listRows({
-      databaseId:APPWRITE_DATABASE_ID,
-      tableId:TABLE_POINTS,
-      queries:[
-        Appwrite.Query.equal("userId",utilisateurConnecte.$id),
-        Appwrite.Query.limit(1)
-      ]
-    });
+  if(utilisateurConnecte){
+    try{
+      const r=await tablesDB.listRows({
+        databaseId:APPWRITE_DATABASE_ID,
+        tableId:TABLE_ABONNEMENTS,
+        queries:[
+          Appwrite.Query.equal("userId",utilisateurConnecte.$id),
+          Appwrite.Query.limit(1)
+        ]
+      });
 
-    const solde=r.rows&&r.rows[0]?Number(r.rows[0].solde||0):0;
-    document.getElementById("soldePoints").textContent=solde;
-  }catch(e){
-    document.getElementById("soldePoints").textContent="0";
+      const fin=r.rows&&r.rows[0]?r.rows[0].premiumJusqua:null;
+      estPremium=!!fin&&new Date(fin).getTime()>Date.now();
+    }catch(e){
+      estPremium=false;
+    }
   }
+
+  const badge=document.getElementById("badgePlan");
+  badge.textContent=estPremium?"✨ Premium":"Gratuit";
+  badge.classList.toggle("premium",estPremium);
 }
 
 function afficherOnglet(onglet){
@@ -857,6 +878,9 @@ async function chargerDemandes(){
 
     const demandes=(r.rows||[]).filter(x=>x.statut==="en_attente");
 
+    // Les demandes prioritaires (membres Premium) passent en premier
+    demandes.sort((a,b)=>(b.prioritaire?1:0)-(a.prioritaire?1:0));
+
     if(!demandes.length){
       zone.innerHTML='<div class="empty">💚 Aucune nouvelle demande pour le moment.</div>';
       return;
@@ -890,6 +914,8 @@ async function chargerDemandes(){
                 ${echapperHTML(nomVille(profil.villeId)||"")}
                 ${nomPays(profil.paysId)?" • "+echapperHTML(nomPays(profil.paysId)):""}
               </div>
+
+              ${d.prioritaire?'<div class="prio">⭐ Demande prioritaire</div>':""}
             </div>
           </div>
 
@@ -960,8 +986,6 @@ async function refuserDemande(demandeId,button){
 
     const card=button.closest(".card");
     if(card)card.remove();
-
-    await chargerSoldePoints();
 
   }catch(e){
     button.disabled=false;
@@ -1335,6 +1359,12 @@ async function selectionnerPhotos(event){
 /* AIDE IA */
 
 function ouvrirAide(){
+  const info=document.getElementById("aideInfo");
+
+  info.innerHTML=estPremium
+    ?"✨ L'aide à la discussion est incluse dans ton abonnement Premium."
+    :'🔒 L\'aide à la discussion est réservée aux membres Premium. <a href="profil.html#premium">Découvrir Premium</a>';
+
   document.getElementById("aideModal").style.display="flex";
   document.getElementById("questionAide").value="";
   document.getElementById("aideResultat").innerHTML="";
@@ -1360,6 +1390,16 @@ async function demanderAide(){
     return;
   }
 
+  if(!estPremium){
+    zone.innerHTML=`
+      <div class="error">
+        🔒 L'aide à la discussion est réservée aux membres Premium.
+        <a href="profil.html#premium">Découvrir Premium</a>
+      </div>
+    `;
+    return;
+  }
+
   if(!conversationActuelle){
     zone.innerHTML=`
       <div class="error">
@@ -1373,8 +1413,7 @@ async function demanderAide(){
 
   zone.innerHTML=`
     <div class="loading">
-      🤖 Gemini prépare des suggestions...<br>
-      <span class="muted">Cette opération coûte 1 point.</span>
+      🤖 Gemini prépare des suggestions...
     </div>
   `;
 
@@ -1418,8 +1457,6 @@ async function demanderAide(){
     `;
 
     zone.innerHTML=html;
-
-    await chargerSoldePoints();
 
   }catch(e){
 
