@@ -1,313 +1,123 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#198754">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="google-site-verification" content="A9kz8cMe14gxkXPehm4h5d-hO-vQofH9l71Iavyn0B8" />
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<!-- AJOUT : barre de statut d'Android de la couleur du site + logo dans l'onglet -->
-<meta name="theme-color" content="#159b72">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afrilova ❤️</title>
 <link rel="icon" href="logo.png">
-<title>Mon profil - Afrilova</title>
-
+<script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
 <style>
-/* ===== Base (style commun avec l'accueil) ===== */
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--v:#159b72;--v2:#20b486;--m:#55d3a8;--p:#e8f8f2;--f:#f7fcfa;--t:#17352b;--g:#687b74;--b:#dcefe8}
-html{scroll-behavior:smooth}
-body{
- font-family:Arial,sans-serif;background:var(--f);color:var(--t);
- padding-bottom:calc(88px + env(safe-area-inset-bottom));
- -webkit-tap-highlight-color:transparent
-}
-/* Confort Android : pas de flash gris, réaction immédiate au toucher */
-button,input,textarea,select,a{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button{cursor:pointer;transition:transform .15s ease,opacity .15s ease,background .2s ease}
-button:active{transform:scale(.97)}
+:root{--v:#159b72;--v2:#20b486;--m:#55d3a8;--p:#e8f8f2;--f:#f7fcfa;--t:#17352b;--g:#687b74}
+body{font-family:Arial,sans-serif;background:var(--f);color:var(--t);padding-bottom:75px}
+button,select{font:inherit}button{cursor:pointer}
 
-@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes sheet{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-@keyframes fondu{from{opacity:0}to{opacity:1}}
-@keyframes pop{0%{transform:scale(.88);opacity:.5}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes heart{50%{transform:scale(1.12)}}
 
-/* ===== En-tête ===== */
-header{
- background:linear-gradient(135deg,var(--v2),var(--m));color:#fff;
- padding:18px 15px 22px;border-radius:0 0 27px 27px;
- box-shadow:0 7px 22px #159b7225;
- display:flex;align-items:center;justify-content:space-between
-}
+header{background:linear-gradient(135deg,var(--v2),var(--m));color:#fff;padding:18px 15px 24px;border-radius:0 0 27px 27px;box-shadow:0 7px 22px #159b7225}
+.top{display:flex;justify-content:space-between;align-items:center}
 .brand{display:flex;align-items:center;gap:10px}
 .logo-img{width:42px;height:42px;border-radius:12px;object-fit:cover;background:#fff;display:block}
 .logo{font-size:24px;font-weight:800}
-.solde{
- background:#ffffff30;border:1px solid #ffffff45;padding:7px 12px;
- border-radius:20px;font-size:13px;font-weight:bold;white-space:nowrap
-}
+.solde{background:#ffffff30;border:1px solid #ffffff45;padding:7px 12px;border-radius:20px;font-size:13px;font-weight:bold}
+.hero{margin-top:24px;animation:in .5s}
+.hero h1{font-size:26px;line-height:1.15;margin-bottom:8px}
+.hero p{font-size:14px;line-height:1.5}
+main{max-width:900px;margin:auto;padding:16px 13px}
 
-.solde.premium{background:#ffd76a40;border-color:#ffd76a99}
-.plan-badge-note{margin-top:8px;font-size:12px;opacity:.95}
+.comp{background:#fff;border:1px solid #dcefe8;border-radius:19px;padding:14px;box-shadow:0 8px 25px #159b7215;animation:in .6s;margin-bottom:18px}
+.comp h2{font-size:17px;margin-bottom:5px}
+.comp p{font-size:12px;color:var(--g);line-height:1.5;margin-bottom:11px}
+.open,.analyse{width:100%;border:0;color:#fff;background:var(--v);padding:12px;border-radius:12px;font-weight:bold;transition:.2s}
+.open:active,.analyse:active{transform:scale(.98)}
+.panel{display:none;border-top:1px solid #dcefe8;margin-top:12px;padding-top:12px;animation:in .35s}
+.panel.opened{display:block}
+.criteria{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field label{display:block;font-size:11px;font-weight:bold;color:var(--g);margin-bottom:4px}
+.field select{width:100%;padding:9px;border:1px solid #dcefe8;border-radius:10px;background:#fff;color:var(--t)}
+.analyse{margin-top:12px}
+.cost{text-align:center;color:var(--g);font-size:10px;margin-top:6px}
+#resultatsCompatibilite{margin-top:10px}
 
-/* ===== Contenu ===== */
-.container{width:100%;max-width:700px;margin:auto;padding:20px 14px 30px}
-h1{color:#087557;font-size:25px;margin-bottom:7px;animation:in .5s ease both}
-.intro{color:var(--g);font-size:14px;line-height:1.5;margin-bottom:18px}
+.title{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 11px}
+.title h2{font-size:19px}
 
-.profile-card,.section-card,.auth-card{
- background:#fff;border:1px solid var(--b);border-radius:19px;padding:18px;
- margin-bottom:16px;box-shadow:0 8px 25px #159b7215;animation:in .55s ease both
-}
-.profile-card{padding:20px}
-.auth-card{padding:22px}
-/* Apparition échelonnée des blocs du profil */
-#profilConnecte>section:nth-of-type(2){animation-delay:.08s}
-#profilConnecte>section:nth-of-type(3){animation-delay:.16s}
-#profilConnecte>section:nth-of-type(4){animation-delay:.24s}
-#profilConnecte>section:nth-of-type(5){animation-delay:.32s}
+/* MODIFIÉ : les profils s'affichent comme un fil d'actualité (une carte par profil) */
+#profils{display:flex;flex-direction:column;gap:16px;max-width:600px;margin:0 auto}
 
-/* ===== Profil ===== */
-.profile-top{text-align:center}
-.profile-photo{
- width:124px;height:124px;border-radius:50%;object-fit:cover;background:var(--p);
- border:4px solid #fff;box-shadow:0 0 0 3px var(--m),0 8px 20px #159b7230;margin-bottom:14px
-}
-.profile-name{font-size:21px;color:var(--t);margin-bottom:5px}
-.profile-location{color:var(--g);font-size:14px}
-.profile-description{
- margin-top:15px;background:var(--f);border:1px solid var(--b);
- border-radius:12px;padding:13px;text-align:left
-}
-.profile-description strong{display:block;color:var(--v);font-size:13px;margin-bottom:6px}
-.profile-description p{color:#55736a;font-size:14px;line-height:1.5}
-.profile-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
-.info-box{background:var(--p);border-radius:12px;padding:11px}
-.info-box span{display:block;color:var(--g);font-size:11px;margin-bottom:4px}
-.info-box strong{color:var(--v);font-size:13px}
-.edit-button,.logout-button{
- width:100%;min-height:48px;border:0;padding:12px;border-radius:12px;
- font-weight:bold;font-size:14px;margin-top:12px
-}
-.edit-button{background:var(--p);color:#087557}
-.logout-button{background:#FDEDED;color:#C0392B}
+.card{background:#fff;border:1px solid #dcefe8;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px #159b7214;opacity:0;transition:box-shadow .25s}
+.card:hover{box-shadow:0 10px 28px #159b7226}
+.card.visible{animation:apparition .55s ease both}
+@keyframes apparition{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 
-/* ===== Points ===== */
-.points-card{
- background:linear-gradient(135deg,var(--v2),var(--m));color:#fff;border-radius:19px;
- padding:20px;margin-bottom:16px;box-shadow:0 8px 25px #159b7230;animation:in .55s ease both
-}
-.points-title{font-size:14px;opacity:.95;margin-bottom:7px}
-.points-number{font-size:32px;font-weight:bold;margin-bottom:5px;display:inline-block}
-.points-number.pop{animation:pop .6s ease}
-.points-description{font-size:12px;opacity:.95;line-height:1.4}
+.post-head{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--p);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--p)}
+.who{min-width:0}
+.name{font-weight:bold;font-size:15px;line-height:1.25}
+.meta{font-size:12px;color:var(--g);margin-top:2px}
+.chip{display:inline-block;margin:0 14px 8px;background:var(--p);color:#087557;font-size:12px;font-weight:bold;padding:5px 11px;border-radius:20px}
+.desc{padding:0 14px 12px;font-size:14px;color:#3f564f;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 
-.section-card h2{color:#087557;font-size:18px;margin-bottom:6px}
-.section-description{color:var(--g);font-size:13px;line-height:1.5;margin-bottom:15px}
+.photo-wrap{background:var(--p);overflow:hidden}
+.photo{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease,transform .7s ease}
+.photo.loaded{opacity:1}
+.card:hover .photo{transform:scale(1.03)}
+.photo-empty{width:100%;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--p)}
 
-.packs{display:flex;flex-direction:column;gap:10px}
-.pack{
- width:100%;min-height:60px;border:1px solid var(--b);background:#f9fefc;border-radius:14px;
- padding:14px;display:flex;align-items:center;justify-content:space-between;text-align:left;
- transition:transform .15s,background .2s,box-shadow .2s
-}
-.pack:hover{background:var(--p);box-shadow:0 6px 16px #159b7218}
-.pack-info strong{display:block;color:var(--t);font-size:15px;margin-bottom:4px}
-.pack-info small{color:var(--g);font-size:11px}
-.pack-price{
- background:var(--v);color:#fff;padding:9px 11px;border-radius:10px;
- font-size:12px;font-weight:bold;white-space:nowrap
-}
-.divider-text{display:flex;align-items:center;gap:10px;color:#95a8a1;font-size:12px;margin:16px 0}
-.divider-text::before,.divider-text::after{content:"";flex:1;height:1px;background:var(--b)}
-.custom-amount-box{border:1px solid var(--b);background:#f9fefc;border-radius:14px;padding:14px}
-.custom-amount-row{display:flex;align-items:center;gap:10px;margin-top:10px}
-.custom-amount-row input{
- flex:1;min-height:46px;border:1px solid var(--b);border-radius:12px;
- padding:10px 12px;font-size:16px;color:var(--t);outline:none
-}
-.custom-amount-row input:focus{border-color:var(--v);box-shadow:0 0 0 3px #159b7220}
-.custom-amount-price{color:#087557;font-weight:bold;font-size:14px;min-width:95px;text-align:right}
-.custom-amount-button{
- width:100%;min-height:48px;border:0;background:var(--v);color:#fff;
- padding:11px;border-radius:12px;font-weight:bold;margin-top:10px;font-size:14px
-}
+.post-actions{border-top:1px solid #e6f3ee;padding:10px 14px}
+.view{width:100%;border:0;background:var(--v);color:#fff;padding:12px;border-radius:12px;font-size:14px;font-weight:bold;transition:transform .15s,background .2s}
+.view:hover{background:var(--v2)}
+.view:active{transform:scale(.97)}
 
-.usage-list{display:flex;flex-direction:column;gap:10px}
-.usage-item{
- display:flex;align-items:center;gap:10px;background:var(--f);
- border:1px solid var(--b);border-radius:12px;padding:11px
-}
-.usage-icon{
- width:38px;height:38px;border-radius:12px;background:var(--p);display:flex;
- align-items:center;justify-content:center;font-size:18px;flex-shrink:0
-}
-.usage-text strong{display:block;color:var(--t);font-size:13px;margin-bottom:3px}
-.usage-text small{color:var(--g);font-size:11px}
-.security-note{
- background:#FFF6E0;color:#8A6100;border-radius:12px;padding:12px;
- font-size:12px;line-height:1.5;margin-top:10px
-}
+/* AJOUT : cartes grises animées pendant le chargement */
+.skeleton{background:#fff;border:1px solid #dcefe8;border-radius:16px;overflow:hidden}
+.sk-head{display:flex;gap:10px;padding:12px 14px;align-items:center}
+.sk-circle,.sk-line,.sk-photo{background:linear-gradient(90deg,#e8f8f2 25%,#f6fcf9 50%,#e8f8f2 75%);background-size:200% 100%;animation:brillance 1.3s linear infinite}
+.sk-circle{width:46px;height:46px;border-radius:50%;flex-shrink:0}
+.sk-lines{flex:1}
+.sk-line{height:10px;border-radius:6px;margin-bottom:7px}
+.w60{width:60%}.w40{width:40%}
+.sk-photo{width:100%;aspect-ratio:4/5}
+@keyframes brillance{from{background-position:200% 0}to{background-position:-200% 0}}
 
-/* ===== Fenêtres : elles montent depuis le bas (confortable à une main) ===== */
-.modal{
- display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;
- align-items:flex-end;justify-content:center;padding:0;animation:fondu .2s ease
-}
-.modal.show{display:flex}
-.modal-content{
- width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#fff;
- border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));
- position:relative;animation:sheet .3s ease
-}
-.modal-content::before{
- content:"";display:block;width:42px;height:4px;border-radius:4px;
- background:var(--b);margin:-8px auto 14px
-}
-.close-button{
- position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;
- border-radius:50%;background:var(--p);color:#087557;font-size:22px
-}
-.modal-content h2{color:#087557;font-size:19px;margin-bottom:15px;padding-right:42px}
-@media(min-width:700px){
- .modal{align-items:center;padding:15px}
- .modal-content{border-radius:22px}
- .modal-content::before{display:none}
-}
+.loading,.empty,.error{background:#fff;border-radius:16px;padding:28px 12px;text-align:center;color:var(--g);font-size:13px;border:1px solid #dcefe8}
+.error{color:#a94442;background:#fff6f6}
+.extra{background:#fff;border:1px solid #dcefe8;border-radius:17px;padding:14px;margin-top:17px;box-shadow:0 7px 22px #159b7212;max-width:600px;margin-left:auto;margin-right:auto}
+.extra h3{font-size:15px;margin-bottom:5px}.extra p{font-size:12px;color:var(--g);line-height:1.5}
 
-/* ===== Formulaires ===== */
-.form-group{margin-bottom:13px}
-.form-group label{display:block;color:var(--t);font-size:12px;font-weight:bold;margin-bottom:6px}
-.form-group input,.form-group textarea,.form-group select{
- width:100%;min-height:46px;border:1px solid var(--b);border-radius:12px;
- padding:10px 12px;outline:none;font-size:16px;background:#fff;color:var(--t);
- transition:border-color .2s,box-shadow .2s
-}
-.form-group select:disabled{background:var(--f);color:var(--g);cursor:not-allowed}
-.form-group textarea{min-height:100px;resize:vertical}
-.form-group input:focus,.form-group textarea:focus,.form-group select:focus{
- border-color:var(--v);box-shadow:0 0 0 3px #159b7220
-}
-.photo-preview{
- width:100px;height:100px;border-radius:50%;object-fit:cover;background:var(--p);
- margin-bottom:10px;display:block;border:3px solid var(--p)
-}
-.checkbox-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#55736a;margin-top:8px}
-.checkbox-row input{width:auto;margin-top:3px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fffffff5;border-top:1px solid #dcefe8;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 6px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -7px 22px #159b7210}
+.nav a{text-decoration:none;text-align:center;color:var(--g);font-size:10px;padding:5px;border-radius:11px;transition:background .2s,color .2s}
+.nav a span{display:block;font-size:19px;margin-bottom:2px}.nav a.active,.nav a:hover{color:var(--v);background:var(--p)}
+.heart{display:inline-block;animation:heart 2s infinite}
 
-/* Boutons Politique de confidentialité et Conditions d'utilisation */
-.legal-link{
- font-size:12px;margin-top:10px;text-align:center;
- display:flex;flex-wrap:wrap;gap:8px;justify-content:center
+/* AJOUT : badge Gratuit / Premium, cartes publicitaires, résultats */
+a.solde{color:#fff;text-decoration:none;display:inline-block}
+a.solde.premium{background:#ffd76a40;border-color:#ffd76a99}
+.cost a{color:var(--v);font-weight:bold}
+.analyse.verrou{background:#8aa39a}
+.resultat-compatibilite{background:var(--p);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:8px}
+.resultat-compatibilite a{color:var(--v);font-weight:bold}
+.pub{padding:14px}
+.pub-label{font-size:10px;color:var(--g);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.pub-maison{text-align:center;padding:8px 4px 4px}
+.pub-maison h3{font-size:16px;margin-bottom:6px}
+.pub-maison p{font-size:13px;color:var(--g);line-height:1.5;margin-bottom:12px}
+.pub-maison a{display:block;background:var(--v);color:#fff;text-decoration:none;font-weight:bold;padding:12px;border-radius:12px}
+@media(min-width:650px){
+.criteria{grid-template-columns:repeat(3,1fr)}
 }
-.legal-link a{
- color:#087557;background:var(--p);font-weight:bold;text-decoration:none;
- padding:9px 12px;border-radius:20px
-}
+@media(max-width:380px){.criteria{grid-template-columns:1fr}}
 
-.save-button,.continue-payment{
- width:100%;min-height:48px;border:0;background:var(--v);color:#fff;
- padding:12px;border-radius:12px;font-weight:bold;font-size:15px;margin-top:5px
-}
-.save-button:disabled{opacity:.6}
-.continue-payment{margin-top:15px}
-.continue-payment:disabled{opacity:.6}
-.choice-note{background:var(--f);border-radius:10px;padding:10px;font-size:11px;color:var(--g);margin-top:5px}
-
-.payment-info{background:var(--f);border-radius:12px;padding:12px;margin-bottom:15px}
-.payment-info p{color:#55736a;font-size:12px;line-height:1.5}
-.payment-methods{display:flex;flex-direction:column;gap:9px}
-.payment-method{
- border:1px solid var(--b);background:#fff;border-radius:12px;padding:12px;
- display:flex;align-items:center;gap:10px;min-height:52px
-}
-.payment-method input{accent-color:var(--v)}
-.payment-method label{flex:1;color:var(--t);font-size:13px;font-weight:bold}
-.payment-method small{display:block;color:var(--g);font-size:10px;font-weight:normal;margin-top:3px}
-
-/* ===== Connexion / inscription ===== */
-.auth-tabs{display:flex;background:var(--p);border-radius:13px;padding:4px;margin-bottom:18px}
-.auth-tab{
- flex:1;min-height:44px;border:0;background:transparent;padding:10px;
- border-radius:10px;font-weight:bold;color:var(--g);font-size:14px
-}
-.auth-tab.active{background:var(--v);color:#fff;box-shadow:0 4px 12px #159b7230}
-.auth-form{display:none}
-.auth-form.active{display:block;animation:in .35s ease both}
-.auth-error{
- background:#FDEDED;color:#C0392B;border-radius:10px;padding:10px 12px;
- font-size:12px;margin-bottom:12px;display:none
-}
-.auth-error.show{display:block}
-.auth-success{
- background:#E6F7EF;color:var(--v);border-radius:10px;padding:10px 12px;
- font-size:12px;margin-bottom:12px;display:none
-}
-.auth-success.show{display:block}
-.link-button{
- background:none;border:0;color:var(--v);font-size:13px;font-weight:bold;
- margin-top:12px;text-decoration:underline;padding:8px 0;min-height:44px
-}
-
-.verify-banner{
- background:#FFF6E0;color:#8A6100;border-radius:14px;padding:14px;
- margin-bottom:16px;font-size:13px;line-height:1.5
-}
-.verify-banner button{
- margin-top:8px;border:0;background:#8A6100;color:#fff;padding:10px 12px;
- border-radius:8px;font-size:12px;font-weight:bold;min-height:40px
-}
-
-.pending-badge,.approved-badge,.refused-badge{
- display:inline-block;padding:6px 11px;border-radius:20px;
- font-size:12px;font-weight:bold;margin-top:10px
-}
-.pending-badge{background:#FFF6E0;color:#8A6100}
-.approved-badge{background:#E6F7EF;color:var(--v)}
-.refused-badge{background:#FDEDED;color:#C0392B}
-
-/* ===== Masque du visage ===== */
-.mask-button{
- width:100%;min-height:46px;border:0;background:var(--p);color:#087557;
- padding:11px;border-radius:12px;font-weight:bold;margin-top:8px;font-size:14px
-}
-.mask-status{
- display:none;background:#E6F7EF;color:var(--v);border-radius:10px;
- padding:10px 12px;font-size:12px;line-height:1.5;margin-top:8px
-}
-.mask-status.show{display:block}
-.mask-status button{
- background:none;border:0;color:var(--v);font-weight:bold;
- text-decoration:underline;font-size:12px;padding:6px 0
-}
-.mask-canvas-wrap{background:var(--f);border-radius:12px;padding:6px;margin-bottom:12px;text-align:center}
-#maskCanvas{max-width:100%;max-height:55vh;border-radius:8px;touch-action:none;cursor:grab}
-.emoji-choices{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
-.emoji-choice{
- width:56px;height:56px;border-radius:14px;border:2px solid var(--b);
- background:#fff;font-size:28px;line-height:1
-}
-.emoji-choice.active{border-color:var(--v);background:var(--p)}
-.form-group input[type=range]{padding:0;border:0;min-height:32px}
-.mask-actions{display:flex;gap:8px;margin-top:12px}
-.mask-actions button{flex:1;min-height:48px;border:0;border-radius:12px;padding:12px;font-weight:bold}
-.mask-cancel{background:#eee;color:#555}
-.mask-validate{background:var(--v);color:#fff}
-.mask-validate:disabled{opacity:.6}
-
-/* ===== Barre du bas (même style que l'accueil) ===== */
-.bottom-nav{
- position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fffffff5;
- border-top:1px solid var(--b);display:grid;grid-template-columns:repeat(4,1fr);
- padding:7px 6px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -7px 22px #159b7210
-}
-.bottom-nav a{
- text-decoration:none;text-align:center;color:var(--g);font-size:11px;font-weight:bold;
- padding:6px 4px;border-radius:12px;min-height:48px;transition:background .2s,color .2s,transform .15s
-}
-.bottom-nav a:active{transform:scale(.95)}
-.bottom-nav a span{display:block;font-size:20px;line-height:1;margin-bottom:3px}
-.bottom-nav a.active,.bottom-nav a:hover{color:var(--v);background:var(--p)}
-
-/* Respect des personnes qui ont désactivé les animations */
+/* AJOUT : respect des personnes qui ont désactivé les animations */
 @media(prefers-reduced-motion:reduce){
- *{animation:none!important;transition:none!important}
+*{animation:none!important;transition:none!important}
+.card,.photo{opacity:1!important}
 }
 </style>
 </head>
@@ -315,1704 +125,614 @@ h1{color:#087557;font-size:25px;margin-bottom:7px;animation:in .5s ease both}
 <body>
 
 <header>
+<div class="top">
 <div class="brand">
 <img class="logo-img" src="logo.png" alt="Logo Afrilova" onerror="this.style.display='none'">
 <div class="logo">Afrilova ❤️</div>
 </div>
-<!-- MODIFIÉ : badge Gratuit / Premium (remplace le solde de points) -->
-<div class="solde" id="headerPlan">Gratuit</div>
+<a class="solde" id="badgePlan" href="profil.html">Gratuit</a>
+</div>
+<div class="hero">
+<h1>Trouvez l'amour qui vous correspond <span class="heart">❤️</span></h1>
+<p>Une personne, une rencontre, peut-être une belle histoire à écrire.</p>
+</div>
 </header>
 
-<main class="container">
+<main>
 
-<!-- ======== AUTHENTIFICATION ======== -->
+<section class="comp">
+<h2>💖 Trouver des profils compatibles</h2>
+<p>Choisissez vos critères pour trouver des profils qui correspondent davantage à vos recherches.</p>
 
-<section id="authSection" style="display:none">
-
-  <h1>👋 Bienvenue</h1>
-
-  <p class="intro">
-  Connectez-vous ou créez un compte pour accéder à votre profil.
-  </p>
-
-  <div class="auth-card">
-
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab active" id="tabConnexion" onclick="afficherOnglet('connexion')">
-      Se connecter
-      </button>
-      <button type="button" class="auth-tab" id="tabInscription" onclick="afficherOnglet('inscription')">
-      Créer un compte
-      </button>
-    </div>
-
-    <div class="auth-error" id="authErrorConnexion"></div>
-
-    <form class="auth-form active" id="formConnexion" onsubmit="connexion(event)">
-
-      <div class="form-group">
-        <label for="loginEmail">Adresse email</label>
-        <input type="email" id="loginEmail" required placeholder="vous@exemple.com">
-      </div>
-
-      <div class="form-group">
-        <label for="loginPassword">Mot de passe</label>
-        <input type="password" id="loginPassword" required placeholder="Votre mot de passe">
-      </div>
-
-      <button type="submit" class="save-button" id="btnConnexion">
-      Se connecter
-      </button>
-
-      <button type="button" class="link-button" onclick="afficherOnglet('recuperation')">
-      Mot de passe oublié ?
-      </button>
-
-      <!-- Boutons politique de confidentialité et conditions -->
-      <p class="legal-link">
-        <a href="politique-confidentialite.html" target="_blank" rel="noopener">🔒 Politique de confidentialité</a>
-        <a href="conditions-utilisation.html" target="_blank" rel="noopener">📜 Conditions d'utilisation</a>
-      </p>
-
-    </form>
-
-    <div class="auth-error" id="authErrorInscription"></div>
-
-    <form class="auth-form" id="formInscription" onsubmit="inscription(event)">
-
-      <div class="form-group">
-        <label for="signupEmail">Adresse email</label>
-        <input type="email" id="signupEmail" required placeholder="vous@exemple.com">
-      </div>
-
-      <div class="form-group">
-        <label for="signupPassword">Mot de passe</label>
-        <input type="password" id="signupPassword" required minlength="8" placeholder="8 caractères minimum">
-      </div>
-
-      <div class="checkbox-row">
-        <input type="checkbox" id="signupTerms" required>
-        <label for="signupTerms">
-        J'ai lu et j'accepte la Politique de confidentialité d'Afrilova
-        et les Conditions d'utilisation. Je confirme avoir 18 ans ou plus.
-        </label>
-      </div>
-
-      <!-- Boutons politique de confidentialité et conditions -->
-      <p class="legal-link">
-        <a href="politique-confidentialite.html" target="_blank" rel="noopener">🔒 Politique de confidentialité</a>
-        <a href="conditions-utilisation.html" target="_blank" rel="noopener">📜 Conditions d'utilisation</a>
-      </p>
-
-      <button type="submit" class="save-button" id="btnInscription">
-      Créer mon compte
-      </button>
-
-    </form>
-
-    <div class="auth-success" id="authSuccessRecuperation"></div>
-    <div class="auth-error" id="authErrorRecuperation"></div>
-
-    <form class="auth-form" id="formRecuperation" onsubmit="demanderRecuperation(event)">
-
-      <div class="form-group">
-        <label for="recoveryEmail">Adresse email</label>
-        <input type="email" id="recoveryEmail" required placeholder="vous@exemple.com">
-      </div>
-
-      <button type="submit" class="save-button" id="btnRecuperation">
-      Recevoir un lien de réinitialisation
-      </button>
-
-      <button type="button" class="link-button" onclick="afficherOnglet('connexion')">
-      Retour à la connexion
-      </button>
-
-    </form>
-
-  </div>
-
-</section>
-
-
-<!-- ======== RÉINITIALISATION MOT DE PASSE ======== -->
-
-<section id="resetSection" style="display:none">
-
-  <h1>🔑 Nouveau mot de passe</h1>
-
-  <div class="auth-card">
-
-    <div class="auth-error" id="authErrorReset"></div>
-
-    <form onsubmit="reinitialiserMotDePasse(event)">
-
-      <div class="form-group">
-        <label for="newPassword">Nouveau mot de passe</label>
-        <input type="password" id="newPassword" required minlength="8" placeholder="8 caractères minimum">
-      </div>
-
-      <button type="submit" class="save-button" id="btnReset">
-      Réinitialiser le mot de passe
-      </button>
-
-    </form>
-
-  </div>
-
-       </section>
-       <!-- ======== PROFIL (utilisateur connecté) ======== -->
-
-<div id="profilConnecte" style="display:none">
-
-<h1>👤 Mon profil</h1>
-
-<p class="intro">
-Gérez vos informations personnelles et votre abonnement.
-</p>
-
-<div class="verify-banner" id="verifyBanner" style="display:none">
-📧 Votre email n'est pas encore vérifié. Consultez votre boîte mail
-pour confirmer votre adresse.
-<br>
-<button type="button" onclick="renvoyerVerification()">
-Renvoyer l'email de vérification
-</button>
-</div>
-
-<section class="profile-card">
-
-<div class="profile-top">
-
-<img
- id="profilePhoto"
- class="profile-photo"
- src="https://via.placeholder.com/200/E8F8F2/159B72?text=Afrilova"
- alt="Photo de profil">
-
-<h2 id="profileName" class="profile-name">
-Profil pas encore créé
-</h2>
-
-<p id="profileLocation" class="profile-location">
-—
-</p>
-
-<div id="statutBadge"></div>
-
-</div>
-
-<div id="profileDetailsBlock" style="display:none">
-
-<div class="profile-info-grid">
-
-<div class="info-box">
-<span>Âge</span>
-<strong id="profileAge">—</strong>
-</div>
-
-<div class="info-box">
-<span>Pays</span>
-<strong id="profileCountry">—</strong>
-</div>
-
-<div class="info-box">
-<span>Ville</span>
-<strong id="profileCity">—</strong>
-</div>
-
-<div class="info-box">
-<span>Type de relation</span>
-<strong id="profileSearch">—</strong>
-</div>
-
-</div>
-
-<div class="profile-description">
-<strong>À propos de moi</strong>
-<p id="profileDescription">—</p>
-</div>
-
-</div>
-
-<div id="profileEmptyNote">
-<div class="auth-error" id="paysIndisponible"></div>
-<p class="section-description">
-Vous n'avez pas encore créé votre profil de rencontre.
-Cliquez ci-dessous pour commencer.
-</p>
-</div>
-
-<button
- type="button"
- class="edit-button"
- onclick="ouvrirModificationProfil()">
-✏️ Créer / modifier mon profil
+<button class="open" id="btnOuvrirCompatibilite" onclick="ouvrirCompatibilite()">
+💖 Afficher mes critères
 </button>
 
-<button
- type="button"
- class="logout-button"
- onclick="deconnexion()">
-🚪 Se déconnecter
-</button>
+<div class="panel" id="compatibilitePanneau">
 
-</section>
+<div class="criteria">
 
-<section class="points-card">
-<div class="points-title">✨ Mon abonnement</div>
-<div class="points-number" id="mainPlan">Gratuit</div>
-<div class="points-description" id="planDescription">
-Passez à Premium pour profiter de tout Afrilova, sans publicité.
-</div>
-</section>
-
-<section class="section-card" id="premium">
-<h2>✨ Passer à Premium</h2>
-<p class="section-description">
-Paiement unique en Mobile Money pour la durée choisie,
-sans renouvellement automatique. Si vous êtes déjà Premium,
-la durée s'ajoute à celle qu'il vous reste.
-</p>
-
-<div class="packs">
-<button type="button" class="pack" onclick="ouvrirPaiement('mensuel')">
-<div class="pack-info"><strong>Premium · 1 mois</strong><small>30 jours, sans publicité</small></div>
-<div class="pack-price">1 000 FCFA</div>
-</button>
-
-<button type="button" class="pack" onclick="ouvrirPaiement('annuel')">
-<div class="pack-info"><strong>Premium · 1 an</strong><small>365 jours · 4 000 FCFA d'économie</small></div>
-<div class="pack-price">8 000 FCFA</div>
-</button>
-</div>
-</section>
-
-<section class="section-card">
-<h2>💡 Gratuit ou Premium ?</h2>
-<p class="section-description">
-Voici ce que comprend chaque formule.
-</p>
-<div class="usage-list">
-<div class="usage-item">
-<div class="usage-icon">💬</div>
-<div class="usage-text"><strong>Gratuit</strong><small>Conversation · demandes de discussion simples (3 par jour) · avec publicités</small></div>
-</div>
-<div class="usage-item">
-<div class="usage-icon">🚫</div>
-<div class="usage-text"><strong>Premium : sans publicité</strong><small>Aucune pub dans l'application</small></div>
-</div>
-<div class="usage-item">
-<div class="usage-icon">💡</div>
-<div class="usage-text"><strong>Premium : aide à la discussion</strong><small>Des idées de réponses grâce à l'IA</small></div>
-</div>
-<div class="usage-item">
-<div class="usage-icon">⚡</div>
-<div class="usage-text"><strong>Premium : demandes prioritaires</strong><small>Vos demandes passent en premier</small></div>
-</div>
-<div class="usage-item">
-<div class="usage-icon">💖</div>
-<div class="usage-text"><strong>Premium : analyse de compatibilité</strong><small>Trouvez des profils qui vous correspondent</small></div>
-</div>
-</div>
-</section>
-
-<section class="section-card">
-<h2>🔐 Sécurité</h2>
-<p class="section-description">
-Vos informations et vos paiements sont protégés par notre
-système de compte. Les opérations importantes sont
-vérifiées côté serveur.
-</p>
-<div class="security-note">
-⚠️ Restez prudent(e). Ne transférez jamais d'argent à une personne
-rencontrée sur Afrilova, ne partagez jamais vos mots de passe,
-codes de paiement ou documents bancaires. Privilégiez une première
-rencontre dans un lieu public et utilisez le bouton bloquer/signaler
-en cas de problème.
-</div>
-</section>
-
-</div>
-
-</main>
-
-<!-- MODALE MODIFICATION PROFIL -->
-
-<div class="modal" id="editProfileModal">
-
-<div class="modal-content">
-
-<button type="button" class="close-button" onclick="fermerModal('editProfileModal')">×</button>
-<h2>✏️ Modifier mon profil</h2>
-
-<form id="profileForm" onsubmit="enregistrerProfil(event)">
-
-<div class="form-group">
-<label>Photo principale</label>
-<img id="photoPreview" class="photo-preview" src="https://via.placeholder.com/200/E8F8F2/159B72?text=Photo">
-<input type="file" id="editPhoto" accept="image/jpeg,image/png,image/webp" onchange="gererPhotoSelectionnee(event)">
-<div class="choice-note">JPG, PNG ou WEBP — compression automatique appliquée si nécessaire.</div>
-
-<!-- Masque du visage (le bouton apparaît après le choix d'une photo) -->
-<button type="button" class="mask-button" id="btnMasquer" style="display:none" onclick="ouvrirEditeurMasque()">
-🎭 Masquer mon visage
-</button>
-<div class="mask-status" id="maskStatus">
-🎭 Visage masqué. Votre vraie photo restera privée : elle ne sera visible
-que par la personne avec qui vous commencerez une discussion.
-<button type="button" onclick="retirerMasque()">Retirer le masque</button>
-</div>
-</div>
-
-<div class="form-group">
-<label for="editName">Nom ou pseudonyme</label>
-<input type="text" id="editName" placeholder="Votre nom ou pseudonyme" maxlength="60">
-</div>
-
-<div class="form-group">
-<label for="editAge">Âge</label>
-<input type="number" id="editAge" min="18" max="100" placeholder="Votre âge (18 ans minimum)">
-</div>
-
-<div class="form-group">
-<label for="editCountry">Pays</label>
-<select id="editCountry" disabled>
-<option value="">Détection du pays...</option>
-</select>
-<div class="choice-note">
-🔒 Votre pays est détecté automatiquement d'après votre connexion
-et ne peut pas être modifié.
-</div>
-</div>
-
-<div class="form-group">
-<label for="editCity">Ville</label>
-<select id="editCity">
-<option value="">Sélectionner une ville</option>
+<div class="field">
+<label>Âge minimum</label>
+<select id="ageMin">
+<option value="">Indifférent</option>
+<option>18</option><option>20</option><option>22</option>
+<option>25</option><option>28</option><option>30</option><option>35</option>
+<option>40</option><option>45</option><option>50</option>
 </select>
 </div>
 
-<div class="form-group">
-<label for="editDescription">À propos de moi</label>
-<textarea id="editDescription" maxlength="1000" placeholder="Présentez-vous en quelques mots..."></textarea>
-</div>
-
-<div class="form-group">
-<label for="editEnfants">Accepte un partenaire ayant déjà des enfants</label>
-<select id="editEnfants">
-<option value="">Sélectionner</option>
-<option value="oui">Oui</option>
-<option value="non">Non</option>
+<div class="field">
+<label>Âge maximum</label>
+<select id="ageMax">
+<option value="">Indifférent</option>
+<option>20</option><option>22</option><option>25</option><option>28</option>
+<option>30</option><option>35</option><option>40</option><option>45</option>
+<option>50</option><option>60</option><option>70</option><option>100</option>
 </select>
 </div>
 
-<div class="form-group">
-<label for="editPolygamie">Accepte la polygamie</label>
-<select id="editPolygamie">
-<option value="">Sélectionner</option>
+<div class="field">
+<label>Pays</label>
+<select id="paysCompatibilite">
+<option value="">Tous les pays</option>
+</select>
+</div>
+
+<div class="field">
+<label>Ville</label>
+<select id="villeCompatibilite">
+<option value="">Toutes les villes</option>
+</select>
+</div>
+
+<div class="field">
+<label>Relation</label>
+<select id="relationCompatibilite">
+<option value="">Indifférent</option>
+<option value="mariage">Mariage</option>
+<option value="relation sans précipitation">Relation sans précipitation</option>
+<option value="projet de vie à deux">Projet de vie à deux</option>
+</select>
+</div>
+
+<div class="field">
+<label>Enfants</label>
+<select id="enfantsCompatibilite">
+<option value="">Indifférent</option>
+<option value="true">A des enfants</option>
+<option value="false">N'a pas d'enfants</option>
+</select>
+</div>
+
+<div class="field">
+<label>Polygamie</label>
+<select id="polygamieCompatibilite">
+<option value="">Indifférent</option>
 <option value="oui">Oui</option>
 <option value="non">Non</option>
 <option value="indifferent">Indifférent</option>
 </select>
 </div>
 
-<div class="form-group">
-<label for="editTypeRelation">Type de relation recherchée</label>
-<select id="editTypeRelation">
-<option value="">Sélectionner</option>
-<option value="mariage">💍 Relation pouvant aboutir au mariage</option>
-<option value="amoureuse">🌹 Relation amoureuse sans précipitation</option>
-<option value="projet">💕 Relation avec projet de vie à deux</option>
-</select>
 </div>
 
-<button type="submit" class="save-button" id="btnEnregistrerProfil">
-💾 Enregistrer
-</button>
-
-<div class="choice-note">
-Votre profil sera examiné avant d'être visible publiquement
-(statut « en attente »).
-</div>
-
-</form>
-</div>
-</div>
-
-<!-- MODALE MASQUER MON VISAGE (placée après la modale profil pour s'afficher par-dessus) -->
-
-<div class="modal" id="maskModal">
-<div class="modal-content">
-
-<button type="button" class="close-button" onclick="annulerMasque()">×</button>
-
-<h2>🎭 Masquer mon visage</h2>
-
-<p class="section-description">
-Choisissez un emoji, puis touchez ou glissez-le avec le doigt
-sur votre visage. Réglez sa taille avec le curseur.
-</p>
-
-<div class="mask-canvas-wrap">
-<canvas id="maskCanvas"></canvas>
-</div>
-
-<div class="emoji-choices">
-<button type="button" class="emoji-choice active" data-emoji="😎" onclick="choisirEmoji('😎')">😎</button>
-<button type="button" class="emoji-choice" data-emoji="🌸" onclick="choisirEmoji('🌸')">🌸</button>
-<button type="button" class="emoji-choice" data-emoji="🎭" onclick="choisirEmoji('🎭')">🎭</button>
-</div>
-
-<div class="form-group">
-<label for="maskSize">Taille de l'emoji</label>
-<input type="range" id="maskSize" min="10" max="100" value="40" oninput="changerTailleEmoji(this.value)">
-</div>
-
-<div class="mask-actions">
-<button type="button" class="mask-cancel" onclick="annulerMasque()">Annuler</button>
-<button type="button" class="mask-validate" id="btnValiderMasque" onclick="validerMasque()">✅ Valider</button>
-</div>
+<button class="analyse" id="btnAnalyse" onclick="analyserCompatibilite()">💖 Analyser ma compatibilité</button>
+<div class="cost" id="coutAnalyse"></div>
+<div id="resultatsCompatibilite"></div>
 
 </div>
+</section>
+
+<div class="title">
+<h2>✨ Découvrez des profils</h2>
 </div>
 
+<!-- MODIFIÉ : cartes grises animées pendant le chargement -->
+<section id="profils">
+<div class="skeleton"><div class="sk-head"><div class="sk-circle"></div><div class="sk-lines"><div class="sk-line w60"></div><div class="sk-line w40"></div></div></div><div class="sk-photo"></div></div>
+<div class="skeleton"><div class="sk-head"><div class="sk-circle"></div><div class="sk-lines"><div class="sk-line w60"></div><div class="sk-line w40"></div></div></div><div class="sk-photo"></div></div>
+</section>
 
-<!-- MODALE PAIEMENT -->
+<section class="extra">
+<h3>💚 Une belle histoire commence parfois par une rencontre.</h3>
+<p>Explorez les profils, découvrez des personnes qui correspondent à vos recherches et laissez les rencontres faire le reste.</p>
+</section>
 
-<div class="modal" id="paymentModal">
-<div class="modal-content">
+</main>
 
-<button type="button" class="close-button" onclick="fermerModal('paymentModal')">×</button>
-
-<h2>💳 Passer à Premium</h2>
-
-<div class="payment-info">
-<p>Vous avez sélectionné <strong id="selectedPlan">Premium · 1 mois</strong> pour <strong id="selectedPrice">1 000 FCFA</strong>.</p>
-</div>
-
-<p class="section-description">
-Le paiement se fait en Mobile Money (Orange Money, Wave, MTN, Moov...)
-sur une page de paiement sécurisée. Premium sera activé uniquement
-après confirmation réelle du paiement.
-</p>
-
-<div class="auth-error" id="paymentError"></div>
-
-<button type="button" class="continue-payment" id="btnPayer" onclick="continuerPaiement()">
-Continuer vers le paiement
-</button>
-
-</div>
-</div>
-
-
-<!-- NAVIGATION -->
-
-<nav class="bottom-nav">
-<a href="index.html"><span>🏠</span>Accueil</a>
+<nav class="nav">
+<a class="active" href="index.html"><span>🏠</span>Accueil</a>
 <a href="explorer.html"><span>🔎</span>Explorer</a>
 <a href="messagerie.html"><span>💬</span>Messagerie</a>
-<a href="profil.html" class="active"><span>👤</span>Profil</a>
+<a href="profil.html"><span>👤</span>Profil</a>
 </nav>
 
-<!-- SDK APPWRITE (CDN) -->
-<script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
+<script>
+const ENDPOINT="https://fra.cloud.appwrite.io/v1",
+PROJECT="6aac203e00209ccb3014",
+DATABASE="6aac2a200000e6be5877",
+PROFILS="6aac2b35002a0debbb85",
+BUCKET="6aad2a754e0e095d6a9a";
+
+const client=new Appwrite.Client()
+.setEndpoint(ENDPOINT).setProject(PROJECT);
+
+const db=new Appwrite.Databases(client);
+const account=new Appwrite.Account(client);
+const functions=new Appwrite.Functions(client);
+
+/* AJOUT : noms des villes et des pays, et libellés du type de relation */
+let villesMap={},paysMap={};
+
+const RELATIONS={
+mariage:"💍 Mariage",
+amoureuse:"🌹 Relation sans précipitation",
+"relation sans précipitation":"🌹 Relation sans précipitation",
+projet:"💕 Projet de vie à deux",
+"projet de vie à deux":"💕 Projet de vie à deux"
+};
+
+/* AJOUT : cartes grises affichées pendant le chargement */
+const SQUELETTE=`
+<div class="skeleton"><div class="sk-head"><div class="sk-circle"></div><div class="sk-lines"><div class="sk-line w60"></div><div class="sk-line w40"></div></div></div><div class="sk-photo"></div></div>
+<div class="skeleton"><div class="sk-head"><div class="sk-circle"></div><div class="sk-lines"><div class="sk-line w60"></div><div class="sk-line w40"></div></div></div><div class="sk-photo"></div></div>`;
+
+function esc(v){
+return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+
+// transforme l'identifiant du fichier photo en adresse d'image
+function photoURL(id){
+if(!id)return"";
+if(String(id).startsWith("http"))return id;
+return ENDPOINT+"/storage/buckets/"+BUCKET+"/files/"+encodeURIComponent(id)+"/view?project="+PROJECT;
+}
+
+async function user(){
+try{return await account.get()}catch{return null}
+}
+
+/* MODIFIÉ : statut Gratuit / Premium (remplace le solde de points) */
+let estPremium=false;
+
+async function chargerStatut(){
+estPremium=false;
+try{
+const u=await user();
+if(u){
+const r=await db.listDocuments(DATABASE,"abonnements",[
+Appwrite.Query.equal("userId",u.$id),
+Appwrite.Query.limit(1)
+]);
+const fin=r.documents[0]?.premiumJusqua;
+estPremium=!!fin&&new Date(fin).getTime()>Date.now();
+}
+}catch(e){console.log(e)}
+majInterfacePlan();
+}
+
+function majInterfacePlan(){
+const badge=document.getElementById("badgePlan"),
+btn=document.getElementById("btnAnalyse"),
+cout=document.getElementById("coutAnalyse");
+badge.textContent=estPremium?"✨ Premium":"Gratuit";
+badge.classList.toggle("premium",estPremium);
+if(estPremium){
+btn.textContent="💖 Analyser ma compatibilité";
+btn.classList.remove("verrou");
+cout.textContent="Inclus dans ton abonnement Premium ✨";
+}else{
+btn.textContent="🔒 Analyser ma compatibilité";
+btn.classList.add("verrou");
+cout.innerHTML='Réservé aux membres Premium. <a href="profil.html">Découvrir Premium</a>';
+}
+}
+
+/* AJOUT : publicités (comptes gratuits seulement) */
+// Renseigne ces deux valeurs une fois ton compte Google AdSense validé.
+// Tant qu'elles sont vides, une carte « Passe Premium » s'affiche à la place.
+const ADSENSE_CLIENT="";   // exemple : "ca-pub-1234567890123456"
+const ADSENSE_SLOT="";     // exemple : "1234567890"
+const PUB_TOUS_LES=4;      // une carte tous les 4 profils
+
+let adsenseCharge=false;
+function chargerAdsense(){
+if(adsenseCharge||!ADSENSE_CLIENT)return;
+adsenseCharge=true;
+const sc=document.createElement("script");
+sc.async=true;
+sc.crossOrigin="anonymous";
+sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(ADSENSE_CLIENT);
+document.head.appendChild(sc);
+}
+
+function carteAnnonce(){
+if(ADSENSE_CLIENT&&ADSENSE_SLOT){
+return `<article class="card pub"><div class="pub-label">Publicité</div>
+<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADSENSE_CLIENT)}" data-ad-slot="${esc(ADSENSE_SLOT)}" data-ad-format="auto" data-full-width-responsive="true"></ins></article>`;
+}
+return `<article class="card pub"><div class="pub-maison">
+<h3>✨ Profite d'Afrilova sans publicité</h3>
+<p>Avec Premium : aucune pub, aide à la discussion, demandes prioritaires et analyse de compatibilité.</p>
+<a href="profil.html">Découvrir Premium</a></div></article>`;
+}
+
+function activerPublicites(){
+if(!ADSENSE_CLIENT||!ADSENSE_SLOT)return;
+chargerAdsense();
+document.querySelectorAll("#profils ins.adsbygoogle:not([data-ad-status])").forEach(()=>{
+try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.log(e)}
+});
+}
+
+async function chargerBlocages(){
+try{
+const u=await user();
+if(!u)return[];
+const r=await db.listDocuments(DATABASE,"blocages",[
+Appwrite.Query.equal("bloqueurId",u.$id),
+Appwrite.Query.limit(100)
+]);
+return r.documents.map(x=>x.bloqueId);
+}catch{return[]}
+}
+
+/* AJOUT : charge les noms des villes et des pays pour l'affichage des cartes */
+async function chargerNoms(){
+try{
+const [v,p]=await Promise.all([
+db.listDocuments(DATABASE,"villes",[Appwrite.Query.limit(300)]),
+db.listDocuments(DATABASE,"pays",[Appwrite.Query.limit(100)])
+]);
+v.documents.forEach(x=>{villesMap[x.$id]=x.nom});
+p.documents.forEach(x=>{paysMap[x.$id]=x.nom});
+}catch(e){console.log(e)}
+}
+
+async function chargerPays(){
+try{
+const s=document.getElementById("paysCompatibilite");
+const r=await db.listDocuments(DATABASE,"pays",[
+Appwrite.Query.orderAsc("nom"),
+Appwrite.Query.limit(100)
+]);
+r.documents.forEach(p=>{
+let o=document.createElement("option");
+o.value=p.$id;o.textContent=p.nom;s.appendChild(o);
+});
+}catch(e){console.log(e)}
+}
+
+async function chargerVilles(id){
+const s=document.getElementById("villeCompatibilite");
+s.innerHTML='<option value="">Toutes les villes</option>';
+if(!id)return;
+try{
+const r=await db.listDocuments(DATABASE,"villes",[
+Appwrite.Query.equal("paysId",id),
+Appwrite.Query.orderAsc("nom"),
+Appwrite.Query.limit(100)
+]);
+r.documents.forEach(v=>{
+let o=document.createElement("option");
+o.value=v.$id;o.textContent=v.nom;s.appendChild(o);
+});
+}catch(e){console.log(e)}
+}
+  function actualiserVilles(){
+chargerVilles(document.getElementById("paysCompatibilite").value);
+}
+
+function ouvrirCompatibilite(){
+const p=document.getElementById("compatibilitePanneau"),
+b=document.getElementById("btnOuvrirCompatibilite"),
+open=p.classList.toggle("opened");
+b.textContent=open?"✕ Masquer mes critères":"💖 Afficher mes critères";
+b.setAttribute("aria-expanded",open);
+}
+
+/* MODIFIÉ : une carte de profil façon fil d'actualité */
+function afficherProfil(p,i){
+const url=photoURL(p.photoPrincipale||"");
+const ville=villesMap[p.villeId]||"",pays=paysMap[p.paysId]||"";
+const lieu=[ville,pays].filter(Boolean).join(", ")||"Afrique";
+const relation=RELATIONS[p.typeRelation]||"";
+
+const avatar=url
+?`<img class="avatar" src="${esc(url)}" alt="" onerror="this.outerHTML='<div class=avatar>❤️</div>'">`
+:`<div class="avatar">❤️</div>`;
+
+const photo=url
+?`<img class="photo" loading="lazy" src="${esc(url)}" alt="Photo de ${esc(p.nom||"profil")}" onload="this.classList.add('loaded')" onerror="this.outerHTML='<div class=photo-empty>❤️</div>'">`
+:`<div class="photo-empty">❤️</div>`;
+
+return `
+<article class="card" style="animation-delay:${Math.min(i,3)*.08}s">
+<div class="post-head">
+${avatar}
+<div class="who">
+<div class="name">${esc(p.nom||"Profil")}${p.age?" · "+esc(p.age)+" ans":""}</div>
+<div class="meta">📍 ${esc(lieu)}</div>
+</div>
+</div>
+${relation?`<div class="chip">${esc(relation)}</div>`:""}
+<div class="desc">${esc(p.description||"À la recherche d'une belle rencontre.")}</div>
+<div class="photo-wrap">${photo}</div>
+<div class="post-actions">
+<button class="view" onclick="voirProfil('${esc(p.$id)}')">Voir le profil ❤️</button>
+</div>
+</article>`;
+}
+
+function voirProfil(id){
+location.href="voir-profil.html?id="+encodeURIComponent(id);
+}
+
+/* AJOUT : les cartes apparaissent en douceur quand on fait défiler la page */
+function animerCartes(){
+const cartes=document.querySelectorAll("#profils .card");
+if(!("IntersectionObserver" in window)){
+cartes.forEach(c=>c.classList.add("visible"));
+return;
+}
+const obs=new IntersectionObserver(entrees=>{
+entrees.forEach(e=>{
+if(e.isIntersecting){
+e.target.classList.add("visible");
+obs.unobserve(e.target);
+}
+});
+},{threshold:.1});
+cartes.forEach(c=>obs.observe(c));
+}
+
+async function chargerProfils(){
+const box=document.getElementById("profils");
+box.innerHTML=SQUELETTE;
+
+try{
+const u=await user(), bloque=await chargerBlocages();
+await chargerNoms();
+const r=await db.listDocuments(DATABASE,PROFILS,[
+Appwrite.Query.equal("statut","approuve"),
+Appwrite.Query.limit(50)
+]);
+
+const profils=r.documents.filter(p=>
+(!u||p.userId!==u.$id)&&
+(!p.userId||!bloque.includes(p.userId))
+);
+
+if(!profils.length){
+box.innerHTML='<div class="empty">💚<br><strong>Aucun profil disponible pour le moment.</strong><br>De nouvelles rencontres arriveront bientôt.</div>';
+return;
+}
+
+box.innerHTML=profils.map((p,i)=>
+afficherProfil(p,i)+
+(!estPremium&&(i+1)%PUB_TOUS_LES===0&&i<profils.length-1?carteAnnonce():"")
+).join("");
+animerCartes();
+if(!estPremium)activerPublicites();
+
+}catch(e){
+console.error(e);
+box.innerHTML='<div class="error">⚠️ Impossible de charger les profils pour le moment.<br>Vérifiez votre connexion puis réessayez.</div>';
+}
+}
+
+/* MODIFIÉ : appel du backend avec la session de l'utilisateur (le serveur lit
+   son identité lui-même, le navigateur n'envoie plus de userId) */
+async function envoyerFonction(data){
+const u=await user();
+if(!u)throw new Error("Vous devez être connecté.");
+const ex=await functions.createExecution({
+functionId:"6aaf8d3fdb99e41f0aaf",
+body:JSON.stringify(data),
+method:"POST"
+});
+let x={};
+try{x=JSON.parse(ex.responseBody||"{}")}catch{}
+if(ex.responseStatusCode>=400||x.ok===false)
+throw new Error(x.message||x.error||"Erreur serveur.");
+return x;
+}
+
+async function analyserCompatibilite(){
+const box=document.getElementById("resultatsCompatibilite");
+
+if(!estPremium){
+box.innerHTML='<div class="resultat-compatibilite">🔒 L\'analyse de compatibilité est réservée aux membres Premium. <a href="profil.html">Découvrir Premium</a></div>';
+return;
+}
+
+box.innerHTML='<div class="resultat-compatibilite">🔎 Analyse en cours…</div>';
+
+try{
+const u=await user();
+if(!u){
+box.innerHTML='<div class="resultat-compatibilite">🔐 Connectez-vous pour utiliser cette fonction.</div>';
+return;
+}
+
+const e=document.getElementById("enfantsCompatibilite").value;
+
+const criteres={
+ageMin:+document.getElementById("ageMin").value||null,
+ageMax:+document.getElementById("ageMax").value||null,
+paysId:document.getElementById("paysCompatibilite").value||null,
+villeId:document.getElementById("villeCompatibilite").value||null,
+typeRelation:document.getElementById("relationCompatibilite").value||null,
+aDesEnfants:e===""?null:e==="true",
+polygamie:document.getElementById("polygamieCompatibilite").value||null
+};
+
+const r=await envoyerFonction({
+action:"analyserCompatibilite",
+criteres
+});
+
+afficherResultats(r);
+
+}catch(e){
+console.error(e);
+box.innerHTML=
+`<div class="resultat-compatibilite">⚠️ ${esc(e.message)}${/premium/i.test(e.message)?' <a href="profil.html">Découvrir Premium</a>':''}</div>`;
+}
+}
+
+function afficherResultats(r){
+const box=document.getElementById("resultatsCompatibilite");
+let html="";
+
+if(r?.message)
+html+=`<div class="resultat-compatibilite">${esc(r.message)}</div>`;
+
+if(Array.isArray(r?.profils)){
+r.profils.forEach(p=>{
+html+=`
+<div class="resultat-compatibilite">
+<a href="#" onclick="voirProfil('${esc(p.id)}');return false" style="color:inherit"><strong>${esc(p.nom||"Profil")}</strong></a>
+${p.age?" · "+esc(p.age)+" ans":""}
+${p.compatibilite!==undefined?" · "+esc(p.compatibilite)+"% compatible":""}
+</div>`;
+});
+}
+
+box.innerHTML=html||
+'<div class="resultat-compatibilite">Aucun profil compatible trouvé.</div>';
+}
+
+document.addEventListener("DOMContentLoaded",async()=>{
+await chargerStatut();
+await chargerProfils();
+await chargerPays();
+
+document.getElementById("paysCompatibilite")
+.addEventListener("change",actualiserVilles);
+});
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch((error) => {
+        console.error("Erreur PWA :", error);
+      });
+  });
+}
+</script>
+  <style>
+#afrilova-install-box {
+  position: fixed;
+  z-index: 99999;
+  left: 16px;
+  right: 16px;
+  bottom: 20px;
+  max-width: 440px;
+  margin: auto;
+  padding: 20px;
+  background: #FFFFFF;
+  color: #24352C;
+  border: 1px solid #DCE9DF;
+  border-radius: 18px;
+  box-shadow: 0 8px 35px rgba(0,0,0,.22);
+  font-family: Arial, sans-serif;
+}
+#afrilova-install-box h3 {
+  margin: 0 0 8px;
+  color: #198754;
+  font-size: 20px;
+}
+#afrilova-install-box p {
+  margin: 0 0 16px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+#afrilova-install-box .af-install-btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#afrilova-install-now {
+  background: #198754;
+  color: white;
+}
+#afrilova-install-later {
+  background: #EEF4EF;
+  color: #24563A;
+}
+#afrilova-install-help {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+</style>
+
+<div id="afrilova-install-box" role="dialog" aria-label="Installer Afrilova" hidden>
+  <h3>❤️ Installe Afrilova</h3>
+  <p>Retrouve plus facilement Afrilova depuis l’écran d’accueil de ton téléphone.</p>
+  <button id="afrilova-install-now" class="af-install-btn">Installer Afrilova</button>
+  <div id="afrilova-install-help" hidden></div>
+  <button id="afrilova-install-later" class="af-install-btn">Pas maintenant</button>
+</div>
 
 <script>
+(() => {
+  const box = document.getElementById("afrilova-install-box");
+  const installBtn = document.getElementById("afrilova-install-now");
+  const laterBtn = document.getElementById("afrilova-install-later");
+  const help = document.getElementById("afrilova-install-help");
+  let installPrompt = null;
 
-/* ========================================== CONFIGURATION ========================================== */
+  function isInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+  }
 
-const APPWRITE_ENDPOINT = "https://fra.cloud.appwrite.io/v1";
-const APPWRITE_PROJECT_ID = "6aac203e00209ccb3014";
-const APPWRITE_DATABASE_ID = "6aac2a200000e6be5877";
-const APPWRITE_BUCKET_PHOTOS = "6aad2a754e0e095d6a9a";
+  if (isInstalled()) return;
 
-const TABLE_PROFILS = "6aac2b35002a0debbb85";
-const TABLE_PAYS = "pays";
-const TABLE_VILLES = "villes";
-const TABLE_ABONNEMENTS = "abonnements";
-
-// Formules Premium (mêmes prix que sur le serveur : le serveur recalcule toujours le montant)
-const PLANS = {
-  mensuel: { nom: "Premium · 1 mois", prix: 1000 },
-  annuel:  { nom: "Premium · 1 an",   prix: 8000 }
-};
-
-const client = new Appwrite.Client();
-client.setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID);
-
-const account = new Appwrite.Account(client);
-const tablesDB = new Appwrite.TablesDB(client);
-const storage = new Appwrite.Storage(client);
-const functions = new Appwrite.Functions(client);
-const FUNCTION_ID = "6aaf8d3fdb99e41f0aaf";
-
-// Appelle le serveur (afrilova-backend) et renvoie sa réponse, ou lève une erreur lisible
-async function appelerFonction(donnees) {
-  const execution = await functions.createExecution({
-    functionId: FUNCTION_ID,
-    body: JSON.stringify(donnees),
-    method: "POST"
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
   });
 
-  let resultat;
+  window.addEventListener("appinstalled", () => {
+    box.hidden = true;
+    installPrompt = null;
+  });
 
-  try {
-    resultat = JSON.parse(execution.responseBody || "{}");
-  } catch (e) {
-    throw new Error("Réponse invalide du serveur.");
-  }
+installBtn.addEventListener("click", async () => {
+  if (installPrompt) {
+    const promptEvent = installPrompt;
+    installPrompt = null;
+    await promptEvent.prompt();
+    const result = await promptEvent.userChoice;
 
-  if (!resultat.ok) {
-    throw new Error(resultat.message || "Une erreur est survenue.");
-  }
-
-  return resultat;
-}
-
-let utilisateurConnecte = null;
-let profilActuel = null;
-let paysDisponibles = [];
-let villesDisponibles = [];
-let paysUtilisateur = null; // pays détecté par le serveur d'après l'adresse IP
-let photoFichierSelectionne = null;
-let planSelectionne = "";
-let prixSelectionne = 0;
-
-// État du masque de visage
-let masqueActif = false;
-let photoMasqueeFichier = null;
-let photoOriginaleFichier = null;
-let maskImage = null;
-let maskEmoji = "😎";
-let maskX = 0;
-let maskY = 0;
-let maskTaille = 0;
-let maskDrag = false;
-
-const LABELS_TYPE_RELATION = {
-  mariage: "💍 Mariage",
-  amoureuse: "🌹 Sans précipitation",
-  projet: "💕 Projet de vie à deux"
-};
-
-
-/* ========================================== PERMISSIONS DES FICHIERS ========================================== */
-
-function permLirePublic() {
-  return 'read("any")';
-}
-
-function permLireUtilisateur(id) {
-  return 'read("user:' + id + '")';
-}
-
-function permModifierUtilisateur(id) {
-  return 'update("user:' + id + '")';
-}
-
-function permSupprimerUtilisateur(id) {
-  return 'delete("user:' + id + '")';
-}
-
-
-/* ========================================== ONGLETS AUTH ========================================== */
-
-function afficherOnglet(nom) {
-  document.getElementById("tabConnexion").classList.toggle("active", nom === "connexion");
-  document.getElementById("tabInscription").classList.toggle("active", nom === "inscription");
-  document.getElementById("formConnexion").classList.toggle("active", nom === "connexion");
-  document.getElementById("formInscription").classList.toggle("active", nom === "inscription");
-  document.getElementById("formRecuperation").classList.toggle("active", nom === "recuperation");
-}
-
-function afficherErreurAuth(id, message) {
-  const bloc = document.getElementById(id);
-  bloc.textContent = message;
-  bloc.classList.add("show");
-}
-
-function cacherErreursAuth() {
-  ["authErrorConnexion","authErrorInscription","authErrorRecuperation","authErrorReset"]
-    .forEach(id => document.getElementById(id).classList.remove("show"));
-  document.getElementById("authSuccessRecuperation").classList.remove("show");
-}
-
-
-/* ========================================== CONNEXION ========================================== */
-
-async function connexion(event) {
-  event.preventDefault();
-  cacherErreursAuth();
-
-  const email = document.getElementById("loginEmail").value.trim();
-  const motDePasse = document.getElementById("loginPassword").value;
-
-  const bouton = document.getElementById("btnConnexion");
-  bouton.disabled = true;
-  bouton.textContent = "Connexion...";
-
-  try {
-    await account.createEmailPasswordSession({ email, password: motDePasse });
-    await chargerEtatConnexion();
-  } catch (erreur) {
-    afficherErreurAuth("authErrorConnexion", "Email ou mot de passe incorrect.");
-  } finally {
-    bouton.disabled = false;
-    bouton.textContent = "Se connecter";
-  }
-}
-
-
-/* ========================================== INSCRIPTION ========================================== */
-
-async function inscription(event) {
-  event.preventDefault();
-  cacherErreursAuth();
-
-  const email = document.getElementById("signupEmail").value.trim();
-  const motDePasse = document.getElementById("signupPassword").value;
-  const accepteCGU = document.getElementById("signupTerms").checked;
-
-  if (!accepteCGU) {
-    afficherErreurAuth("authErrorInscription", "Vous devez accepter les conditions pour continuer.");
+    if (result.outcome === "accepted") {
+      box.hidden = true;
+    }
     return;
   }
 
-  const bouton = document.getElementById("btnInscription");
-  bouton.disabled = true;
-  bouton.textContent = "Création...";
-
-  try {
-    await account.create({ userId: Appwrite.ID.unique(), email, password: motDePasse });
-    await account.createEmailPasswordSession({ email, password: motDePasse })
-    await chargerEtatConnexion();
-  } catch (erreur) {
-    afficherErreurAuth("authErrorInscription", erreur.message || "Impossible de créer le compte.");
-  } finally {
-    bouton.disabled = false;
-    bouton.textContent = "Créer mon compte";
-  }
-}
-
-
-/* ========================================== VÉRIFICATION EMAIL ========================================== */
-
-function urlVerification() {
-  return window.location.origin + window.location.pathname;
-}
-
-async function envoyerEmailVerification() {
-  try {
-    await account.createEmailVerification({ url: urlVerification() });
-  } catch (erreur) {
-    console.error("Erreur envoi vérification :", erreur);
-  }
-}
-
-async function renvoyerVerification() {
-  await envoyerEmailVerification();
-  alert("Un nouvel email de vérification vient d'être envoyé.");
-}
-
-
-/* ========================================== MOT DE PASSE OUBLIÉ ========================================== */
-
-function urlRecuperation() {
-  return window.location.origin + window.location.pathname + "?type=reset";
-}
-
-async function demanderRecuperation(event) {
-  event.preventDefault();
-  cacherErreursAuth();
-
-  const email = document.getElementById("recoveryEmail").value.trim();
-  const bouton = document.getElementById("btnRecuperation");
-  bouton.disabled = true;
-  bouton.textContent = "Envoi...";
-
-  try {
-    await account.createRecovery({ email, url: urlRecuperation() });
-
-    const succes = document.getElementById("authSuccessRecuperation");
-    succes.textContent = "Un lien de réinitialisation a été envoyé à votre adresse email.";
-    succes.classList.add("show");
-  } catch (erreur) {
-    afficherErreurAuth("authErrorRecuperation", "Impossible d'envoyer le lien. Vérifiez l'adresse saisie.");
-  } finally {
-    bouton.disabled = false;
-    bouton.textContent = "Recevoir un lien de réinitialisation";
-  }
-}
-
-async function reinitialiserMotDePasse(event) {
-  event.preventDefault();
-
-  const parametres = new URLSearchParams(window.location.search);
-  const userId = parametres.get("userId");
-  const secret = parametres.get("secret");
-  const nouveauMotDePasse = document.getElementById("newPassword").value;
-
-  const bouton = document.getElementById("btnReset");
-  bouton.disabled = true;
-  bouton.textContent = "Enregistrement...";
-
-  try {
-    await account.updateRecovery({ userId, secret, password: nouveauMotDePasse });
-
-    alert("Mot de passe réinitialisé. Vous pouvez maintenant vous connecter.");
-
-    window.history.replaceState({}, document.title, window.location.pathname);
-    window.location.reload();
-  } catch (erreur) {
-    afficherErreurAuth("authErrorReset", "Ce lien n'est plus valide. Refaites une demande.");
-  } finally {
-    bouton.disabled = false;
-    bouton.textContent = "Réinitialiser le mot de passe";
-  }
-}
-
-
-/* ========================================== RETOUR DEPUIS UN EMAIL ========================================== */
-
-async function verifierRetourEmail() {
-  const parametres = new URLSearchParams(window.location.search);
-  const type = parametres.get("type");
-  const userId = parametres.get("userId");
-  const secret = parametres.get("secret");
-
-  if (!userId || !secret) return false;
-
-  if (type === "reset") {
-    document.getElementById("resetSection").style.display = "block";
-    return true;
-  }
-
-  try {
-    await account.updateEmailVerification({ userId, secret });
-    window.history.replaceState({}, document.title, window.location.pathname);
-  } catch (erreur) {
-    console.error("Erreur vérification email :", erreur);
-  }
-
-  return false;
-}
-
-
-/* ========================================== DÉCONNEXION ========================================== */
-
-async function deconnexion() {
-  try {
-    await account.deleteSession({ sessionId: "current" });
-  } catch (erreur) {
-    console.error("Erreur déconnexion :", erreur);
-  }
-  window.location.reload();
-}
-
-
-/* ========================================== PAYS / VILLES ========================================== */
-
-// Liste des pays (sert à afficher le nom du pays d'un profil)
-async function chargerPays() {
-  try {
-    const reponse = await tablesDB.listRows({
-      databaseId: APPWRITE_DATABASE_ID,
-      tableId: TABLE_PAYS,
-      queries: [Appwrite.Query.limit(50)]
-    });
-
-    paysDisponibles = reponse.rows;
-  } catch (erreur) {
-    console.error("Erreur chargement pays :", erreur);
-  }
-}
-
-// Demande au serveur le pays détecté d'après l'adresse IP, puis charge les villes de ce pays
-async function chargerMonPays() {
-  paysUtilisateur = null;
-
-  try {
-    paysUtilisateur = await appelerFonction({ action: "monPays" });
-
-    if (paysUtilisateur.paysId) {
-      await chargerVillesDuPays(paysUtilisateur.paysId);
-    }
-  } catch (erreur) {
-    console.error("Erreur détection du pays :", erreur);
-  }
-}
-
-// Charge uniquement les villes du pays de la personne
-async function chargerVillesDuPays(paysId) {
-  try {
-    const reponse = await tablesDB.listRows({
-      databaseId: APPWRITE_DATABASE_ID,
-      tableId: TABLE_VILLES,
-      queries: [
-        Appwrite.Query.equal("paysId", paysId),
-        Appwrite.Query.limit(500)
-      ]
-    });
-
-    villesDisponibles = reponse.rows;
-  } catch (erreur) {
-    console.error("Erreur chargement villes :", erreur);
-  }
-}
-
-// Affiche le pays détecté dans le formulaire (champ grisé, non modifiable)
-function afficherPaysVerrouille() {
-  const select = document.getElementById("editCountry");
-
-  if (paysUtilisateur && paysUtilisateur.paysId) {
-    select.innerHTML =
-      `<option value="${paysUtilisateur.paysId}">${paysUtilisateur.nom}</option>`;
-    select.value = paysUtilisateur.paysId;
-  } else {
-    select.innerHTML = `<option value="">Pays non disponible</option>`;
-  }
-}
-
-function chargerVilles(paysId, villeSelectionnee) {
-  const citySelect = document.getElementById("editCity");
-  citySelect.innerHTML = `<option value="">Sélectionner une ville</option>`;
-
-  if (!paysId) return;
-
-  villesDisponibles
-    .filter(v => v.paysId === paysId)
-    .forEach(v => {
-      const selected = v.$id === villeSelectionnee ? "selected" : "";
-      citySelect.innerHTML += `<option value="${v.$id}" ${selected}>${v.nom}</option>`;
-    });
-}
-
-function nomPays(paysId) {
-  const trouve = paysDisponibles.find(p => p.$id === paysId);
-  return trouve ? trouve.nom : "";
-}
-
-function nomVille(villeId) {
-  const trouve = villesDisponibles.find(v => v.$id === villeId);
-  return trouve ? trouve.nom : "";
-                                           }
- /* ========================================== PHOTO (avec compression automatique) ========================================== */
-
-async function gererPhotoSelectionnee(event) {
-  const fichier = event.target.files[0];
-  if (!fichier) return;
-
-  const typesAutorises = ["image/jpeg","image/png","image/webp"];
-
-  if (!typesAutorises.includes(fichier.type)) {
-    alert("Format non autorisé. Utilisez JPG, PNG ou WEBP.");
-    event.target.value = "";
-    return;
-  }
-
-  try {
-
-    let fichierFinal = fichier;
-
-    if (fichier.size > 500000) {
-      fichierFinal = await compresserImage(fichier);
-    }
-
-    if (fichierFinal.size > 500000) {
-      alert("Cette photo reste trop volumineuse même après compression. Essayez une autre photo.");
-      event.target.value = "";
-      return;
-    }
-
-    photoFichierSelectionne = fichierFinal;
-    document.getElementById("photoPreview").src = URL.createObjectURL(fichierFinal);
-
-    // Nouvelle photo = on repart sans masque, et le bouton "Masquer mon visage" apparaît
-    reinitialiserMasque();
-    document.getElementById("btnMasquer").style.display = "block";
-
-  } catch (erreur) {
-    console.error("Erreur compression photo :", erreur);
-    alert("Impossible de traiter cette photo. Essayez-en une autre.");
-    event.target.value = "";
-  }
-}
-
-function compresserImage(fichier, tailleMaxOctets, largeurMax) {
-
-  tailleMaxOctets = tailleMaxOctets || 500000;
-  largeurMax = largeurMax || 1024;
-
-  return new Promise(function (resolve, reject) {
-
-    const lecteur = new FileReader();
-
-    lecteur.onload = function (e) {
-
-      const image = new Image();
-
-      image.onload = function () {
-
-        let largeur = image.width;
-        let hauteur = image.height;
-
-        if (largeur > largeurMax) {
-          hauteur = Math.round((hauteur * largeurMax) / largeur);
-          largeur = largeurMax;
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = largeur;
-        canvas.height = hauteur;
-
-        const contexte = canvas.getContext("2d");
-        contexte.drawImage(image, 0, 0, largeur, hauteur);
-
-        essayerQualite(canvas, 0.85);
-
-      };
-
-      image.onerror = reject;
-      image.src = e.target.result;
-
-    };
-
-    lecteur.onerror = reject;
-    lecteur.readAsDataURL(fichier);
-
-    function essayerQualite(canvas, qualite) {
-
-      canvas.toBlob(function (blob) {
-
-        if (!blob) {
-          reject(new Error("Compression impossible."));
-          return;
-        }
-
-        if (blob.size <= tailleMaxOctets || qualite <= 0.4) {
-
-          const fichierCompresse = new File(
-            [blob],
-            "photo.jpg",
-            { type: "image/jpeg" }
-          );
-
-          resolve(fichierCompresse);
-
-        } else {
-
-          essayerQualite(canvas, qualite - 0.1);
-
-        }
-
-      }, "image/jpeg", qualite);
-
-    }
-
-  });
-
-}
-
-function urlPhoto(photoId) {
-  if (!photoId) return "https://via.placeholder.com/200/E8F8F2/159B72?text=Afrilova";
-  return storage.getFileView({ bucketId: APPWRITE_BUCKET_PHOTOS, fileId: photoId });
-}
-
-
-/* ========================================== MASQUE DU VISAGE ========================================== */
-
-// Exporte un canvas en JPEG de 500 Ko maximum (cela supprime aussi les données EXIF / GPS)
-function canvasVersFichier(canvas, tailleMaxOctets) {
-
-  tailleMaxOctets = tailleMaxOctets || 500000;
-
-  return new Promise(function (resolve, reject) {
-
-    function essayer(qualite) {
-
-      canvas.toBlob(function (blob) {
-
-        if (!blob) {
-          reject(new Error("Export de l'image impossible."));
-          return;
-        }
-
-        if (blob.size <= tailleMaxOctets || qualite <= 0.4) {
-          resolve(new File([blob], "photo.jpg", { type: "image/jpeg" }));
-        } else {
-          essayer(qualite - 0.1);
-        }
-
-      }, "image/jpeg", qualite);
-
-    }
-
-    essayer(0.85);
-
-  });
-
-}
-
-function reinitialiserMasque() {
-  masqueActif = false;
-  photoMasqueeFichier = null;
-  photoOriginaleFichier = null;
-  document.getElementById("maskStatus").classList.remove("show");
-}
-
-function dessinerMasque(avecEmoji) {
-
-  const canvas = document.getElementById("maskCanvas");
-  const ctx = canvas.getContext("2d");
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(maskImage, 0, 0, canvas.width, canvas.height);
-
-  if (avecEmoji) {
-    ctx.font = Math.round(maskTaille) +
-      'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(maskEmoji, maskX, maskY);
-  }
-
-}
-
-function ouvrirEditeurMasque() {
-
-  if (!photoFichierSelectionne) {
-    alert("Choisissez d'abord une photo.");
-    return;
-  }
-
-  const image = new Image();
-
-  image.onload = function () {
-
-    let largeur = image.width;
-    let hauteur = image.height;
-
-    if (largeur > 1024) {
-      hauteur = Math.round((hauteur * 1024) / largeur);
-      largeur = 1024;
-    }
-
-    const canvas = document.getElementById("maskCanvas");
-    canvas.width = largeur;
-    canvas.height = hauteur;
-
-    maskImage = image;
-    maskX = largeur / 2;
-    maskY = hauteur / 2;
-
-    document.getElementById("maskSize").value = 40;
-    maskTaille = 0.4 * Math.min(largeur, hauteur);
-
-    dessinerMasque(true);
-
-    document.getElementById("maskModal").classList.add("show");
-
-  };
-
-  image.onerror = function () {
-    alert("Impossible d'ouvrir cette photo dans l'éditeur.");
-  };
-
-  image.src = URL.createObjectURL(photoFichierSelectionne);
-
-}
-
-function choisirEmoji(emoji) {
-
-  maskEmoji = emoji;
-
-  document.querySelectorAll(".emoji-choice").forEach(function (bouton) {
-    bouton.classList.toggle("active", bouton.dataset.emoji === emoji);
-  });
-
-  if (maskImage) dessinerMasque(true);
-
-}
-
-function changerTailleEmoji(valeur) {
-
-  const canvas = document.getElementById("maskCanvas");
-
-  maskTaille = (Number(valeur) / 100) * Math.min(canvas.width, canvas.height);
-
-  if (maskImage) dessinerMasque(true);
-
-}
-
-function positionDansCanvas(event) {
-
-  const canvas = document.getElementById("maskCanvas");
-  const rect = canvas.getBoundingClientRect();
-
-  maskX = (event.clientX - rect.left) * canvas.width / rect.width;
-  maskY = (event.clientY - rect.top) * canvas.height / rect.height;
-
-}
-
-function initialiserEditeurMasque() {
-
-  const canvas = document.getElementById("maskCanvas");
-
-  canvas.addEventListener("pointerdown", function (event) {
-    if (!maskImage) return;
-    maskDrag = true;
-    canvas.setPointerCapture(event.pointerId);
-    positionDansCanvas(event);
-    dessinerMasque(true);
-  });
-
-  canvas.addEventListener("pointermove", function (event) {
-    if (!maskDrag || !maskImage) return;
-    positionDansCanvas(event);
-    dessinerMasque(true);
-  });
-
-  ["pointerup", "pointercancel"].forEach(function (type) {
-    canvas.addEventListener(type, function () {
-      maskDrag = false;
-    });
-  });
-
-}
-
-function annulerMasque() {
-  fermerModal("maskModal");
-}
-
-async function validerMasque() {
-
-  const bouton = document.getElementById("btnValiderMasque");
-  const canvas = document.getElementById("maskCanvas");
-
-  bouton.disabled = true;
-
-  try {
-
-    // 1. Photo masquée : l'emoji est fusionné dans l'image
-    dessinerMasque(true);
-    const fichierMasque = await canvasVersFichier(canvas);
-
-    // 2. Photo originale : redessinée sans emoji (supprime les données EXIF / GPS)
-    dessinerMasque(false);
-    const fichierOriginal = await canvasVersFichier(canvas);
-
-    // On remet l'aperçu avec l'emoji dans l'éditeur
-    dessinerMasque(true);
-
-    if (fichierMasque.size > 500000 || fichierOriginal.size > 500000) {
-      alert("Cette photo reste trop volumineuse. Essayez une autre photo.");
-      return;
-    }
-
-    photoMasqueeFichier = fichierMasque;
-    photoOriginaleFichier = fichierOriginal;
-    masqueActif = true;
-
-    document.getElementById("photoPreview").src = URL.createObjectURL(fichierMasque);
-    document.getElementById("btnMasquer").style.display = "none";
-    document.getElementById("maskStatus").classList.add("show");
-
-    fermerModal("maskModal");
-
-  } catch (erreur) {
-
-    console.error("Erreur masque :", erreur);
-    alert("Impossible de créer la photo masquée. Essayez à nouveau.");
-
-  } finally {
-
-    bouton.disabled = false;
-
-  }
-
-}
-
-function retirerMasque() {
-
-  reinitialiserMasque();
-
-  document.getElementById("btnMasquer").style.display = "block";
-
-  if (photoFichierSelectionne) {
-    document.getElementById("photoPreview").src = URL.createObjectURL(photoFichierSelectionne);
-  }
-
-}
-
-
-/* ========================================== MODALE PROFIL ========================================== */
-
-function ouvrirModificationProfil() {
-
-  // Création d'un profil : il faut un pays détecté et disponible
-  if (!profilActuel && (!paysUtilisateur || !paysUtilisateur.disponible)) {
-    alert(
-      paysUtilisateur
-        ? "Afrilova n'est pas encore disponible dans votre pays."
-        : "Impossible de détecter votre pays pour le moment. Réessayez dans un instant."
-    );
-    return;
-  }
-
-  // Le pays est affiché grisé : il ne se choisit pas
-  afficherPaysVerrouille();
-
-  if (profilActuel) {
-    document.getElementById("editName").value = profilActuel.nom || "";
-    document.getElementById("editAge").value = profilActuel.age || "";
-    document.getElementById("editDescription").value = profilActuel.description || "";
-    document.getElementById("editEnfants").value = profilActuel.aDesEnfants === true ? "oui" : (profilActuel.aDesEnfants === false ? "non" : "");
-    document.getElementById("editPolygamie").value = profilActuel.polygamie || "";
-    document.getElementById("editTypeRelation").value = profilActuel.typeRelation || "";
-    chargerVilles(profilActuel.paysId, profilActuel.villeId);
-
-    if (profilActuel.photoPrincipale) {
-      document.getElementById("photoPreview").src = urlPhoto(profilActuel.photoPrincipale);
-    }
-  } else {
-    chargerVilles(paysUtilisateur.paysId);
-  }
-
-  document.getElementById("editProfileModal").classList.add("show");
-}
-
-
-/* ========================================== ENREGISTRER LE PROFIL ========================================== */
-
-async function enregistrerProfil(event) {
-  event.preventDefault();
-
-  const nom = document.getElementById("editName").value.trim();
-  const age = Number(document.getElementById("editAge").value);
-  const villeId = document.getElementById("editCity").value;
-  const description = document.getElementById("editDescription").value.trim();
-  const enfants = document.getElementById("editEnfants").value;
-  const polygamie = document.getElementById("editPolygamie").value;
-  const typeRelation = document.getElementById("editTypeRelation").value;
-
-  if (!nom) { alert("Veuillez renseigner votre nom ou pseudonyme."); return; }
-  if (!age || age < 18 || age > 100) { alert("L'âge minimum requis est de 18 ans."); return; }
-  if (!paysUtilisateur || !paysUtilisateur.paysId) { alert("Votre pays n'a pas pu être détecté. Réessayez dans un instant."); return; }
-  if (!villeId) { alert("Veuillez sélectionner votre ville."); return; }
-  if (!description) { alert("Veuillez ajouter une description."); return; }
-  if (!enfants) { alert("Veuillez répondre concernant les enfants."); return; }
-  if (!polygamie) { alert("Veuillez répondre concernant la polygamie."); return; }
-  if (!typeRelation) { alert("Veuillez sélectionner le type de relation recherché."); return; }
-  if (!profilActuel && !photoFichierSelectionne) { alert("Veuillez ajouter une photo pour créer votre profil."); return; }
-
-  const bouton = document.getElementById("btnEnregistrerProfil");
-  bouton.disabled = true;
-  bouton.textContent = "Enregistrement...";
-
-  // Photos envoyées pendant cet enregistrement (supprimées si le serveur refuse le profil)
-  const idsEnvoyes = [];
-
-  try {
-
-    let photoId = profilActuel ? profilActuel.photoPrincipale : null;
-    let photoOriginaleId = null;
-
-    // Le masque est utilisé seulement si les deux fichiers sont prêts
-    const masqueUtilise = !!(
-      photoFichierSelectionne &&
-      masqueActif &&
-      photoMasqueeFichier &&
-      photoOriginaleFichier
-    );
-
-    const idUtilisateur = utilisateurConnecte.$id;
-
-    if (photoFichierSelectionne) {
-
-      if (masqueUtilise) {
-
-        // Deux fichiers : l'original PRIVÉ d'abord, puis la photo masquée PUBLIQUE
-        const fichierOriginalUploade = await storage.createFile({
-          bucketId: APPWRITE_BUCKET_PHOTOS,
-          fileId: Appwrite.ID.unique(),
-          file: photoOriginaleFichier,
-          permissions: [
-            permLireUtilisateur(idUtilisateur),
-            permModifierUtilisateur(idUtilisateur),
-            permSupprimerUtilisateur(idUtilisateur)
-          ]
-        });
-
-        idsEnvoyes.push(fichierOriginalUploade.$id);
-
-        const fichierMasqueUploade = await storage.createFile({
-          bucketId: APPWRITE_BUCKET_PHOTOS,
-          fileId: Appwrite.ID.unique(),
-          file: photoMasqueeFichier,
-          permissions: [
-            permLirePublic(),
-            permModifierUtilisateur(idUtilisateur),
-            permSupprimerUtilisateur(idUtilisateur)
-          ]
-        });
-
-        idsEnvoyes.push(fichierMasqueUploade.$id);
-
-        photoId = fichierMasqueUploade.$id;
-        photoOriginaleId = fichierOriginalUploade.$id;
-
-      } else {
-
-        // Photo sans masque, avec sa propre lecture publique
-        const fichierUploade = await storage.createFile({
-          bucketId: APPWRITE_BUCKET_PHOTOS,
-          fileId: Appwrite.ID.unique(),
-          file: photoFichierSelectionne,
-          permissions: [
-            permLirePublic(),
-            permModifierUtilisateur(idUtilisateur),
-            permSupprimerUtilisateur(idUtilisateur)
-          ]
-        });
-
-        idsEnvoyes.push(fichierUploade.$id);
-
-        photoId = fichierUploade.$id;
-
-      }
-
-    }
-
-    // Le serveur enregistre le profil : le pays est imposé par lui (détecté d'après l'adresse IP)
-    const donnees = {
-      action: "enregistrerProfil",
-      nom,
-      age,
-      villeId,
-      description,
-      aDesEnfants: enfants === "oui",
-      polygamie,
-      typeRelation,
-      photoPrincipale: photoId
-    };
-
-    // La photo originale n'est envoyée que si nécessaire
-    if (masqueUtilise) {
-      donnees.photoOriginaleId = photoOriginaleId;
-    } else if (photoFichierSelectionne && profilActuel && profilActuel.photoOriginaleId) {
-      // nouvelle photo sans masque : on retire l'ancienne photo originale
-      donnees.photoOriginaleId = null;
-    }
-
-    await appelerFonction(donnees);
-
-    photoFichierSelectionne = null;
-
-    // On remet le masque à zéro après l'enregistrement
-    reinitialiserMasque();
-    document.getElementById("btnMasquer").style.display = "none";
-
-    await chargerProfilUtilisateur();
-    await chargerAbonnement(utilisateurConnecte.$id);
-    fermerModal("editProfileModal");
-    alert("Votre profil a été enregistré. Il sera visible après validation.");
-
-  } catch (erreur) {
-
-    console.error("Erreur enregistrement profil :", erreur);
-
-    // Le profil n'a pas été enregistré : on supprime les photos envoyées pour rien
-    for (const fichierId of idsEnvoyes) {
-      try {
-        await storage.deleteFile({
-          bucketId: APPWRITE_BUCKET_PHOTOS,
-          fileId: fichierId
-        });
-      } catch (e) {}
-    }
-
-    alert("Une erreur est survenue lors de l'enregistrement : " + erreur.message);
-
-  } finally {
-    bouton.disabled = false;
-    bouton.textContent = "💾 Enregistrer";
-  }
-}
-
-
-/* ========================================== CHARGER / AFFICHER LE PROFIL ========================================== */
-
-async function chargerProfilUtilisateur() {
-  try {
-    const reponse = await tablesDB.listRows({
-      databaseId: APPWRITE_DATABASE_ID,
-      tableId: TABLE_PROFILS,
-      queries: [
-        Appwrite.Query.equal("userId", utilisateurConnecte.$id),
-        Appwrite.Query.limit(1)
-      ]
-    });
-
-    profilActuel = reponse.total > 0 ? reponse.rows[0] : null;
-    afficherProfil();
-
-  } catch (erreur) {
-    console.error("Erreur chargement profil :", erreur);
-  }
-}
-
-function afficherProfil() {
-
-  const badge = document.getElementById("statutBadge");
-
-  if (!profilActuel) {
-    document.getElementById("profileName").textContent = "Profil pas encore créé";
-    document.getElementById("profileLocation").textContent = "—";
-    document.getElementById("profileDetailsBlock").style.display = "none";
-    document.getElementById("profileEmptyNote").style.display = "block";
-    badge.innerHTML = "";
-
-    // Message si le pays n'est pas disponible (ou n'a pas pu être détecté)
-    const blocPays = document.getElementById("paysIndisponible");
-
-    if (!paysUtilisateur) {
-      blocPays.textContent = "Détection du pays impossible pour le moment. Rechargez la page.";
-      blocPays.classList.add("show");
-    } else if (!paysUtilisateur.disponible) {
-      blocPays.textContent = "Afrilova n'est pas encore disponible dans votre pays.";
-      blocPays.classList.add("show");
-    } else {
-      blocPays.classList.remove("show");
-    }
-
-    return;
-  }
-
-  document.getElementById("profileEmptyNote").style.display = "none";
-  document.getElementById("profileDetailsBlock").style.display = "block";
-
-  document.getElementById("profileName").textContent = profilActuel.nom;
-  document.getElementById("profileLocation").textContent =
-    nomVille(profilActuel.villeId) + ", " + nomPays(profilActuel.paysId);
-
-  document.getElementById("profileAge").textContent = profilActuel.age + " ans";
-  document.getElementById("profileCountry").textContent = nomPays(profilActuel.paysId);
-  document.getElementById("profileCity").textContent = nomVille(profilActuel.villeId);
-  document.getElementById("profileSearch").textContent =
-    LABELS_TYPE_RELATION[profilActuel.typeRelation] || "—";
-  document.getElementById("profileDescription").textContent = profilActuel.description;
-  document.getElementById("profilePhoto").src = urlPhoto(profilActuel.photoPrincipale);
-
-  if (profilActuel.statut === "approuve") {
-    badge.innerHTML = `<span class="approved-badge">✅ Profil actif</span>`;
-  } else if (profilActuel.statut === "refuse") {
-    badge.innerHTML = `<span class="refused-badge">❌ Profil refusé</span>`;
-  } else {
-    badge.innerHTML = `<span class="pending-badge">⏳ Profil en attente de validation</span>`;
-  }
-}
-
-
-/* ========================================== ABONNEMENT ========================================== */
-
-async function chargerAbonnement(userId) {
-  try {
-    const reponse = await tablesDB.listRows({
-      databaseId: APPWRITE_DATABASE_ID,
-      tableId: TABLE_ABONNEMENTS,
-      queries: [Appwrite.Query.equal("userId", userId), Appwrite.Query.limit(1)]
-    });
-
-    const fin = reponse.total > 0 ? reponse.rows[0].premiumJusqua : null;
-    afficherAbonnement(fin);
-
-  } catch (erreur) {
-    console.error("Erreur chargement abonnement :", erreur);
-    afficherAbonnement(null);
-  }
-}
-
-// Affiche Gratuit ou Premium (avec la date de fin) en haut et dans la carte
-function afficherAbonnement(premiumJusqua) {
-
-  const fin = premiumJusqua ? new Date(premiumJusqua) : null;
-  const actif = !!fin && fin.getTime() > Date.now();
-
-  const badge = document.getElementById("headerPlan");
-  badge.textContent = actif ? "✨ Premium" : "Gratuit";
-  badge.classList.toggle("premium", actif);
-
-  const principal = document.getElementById("mainPlan");
-  principal.textContent = actif ? "✨ Premium" : "Gratuit";
-
-  document.getElementById("planDescription").textContent = actif
-    ? "Actif jusqu'au " + fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + ". Merci de votre soutien !"
-    : "Passez à Premium pour profiter de tout Afrilova, sans publicité.";
-
-  // Petite animation quand l'état s'affiche
-  principal.classList.remove("pop");
-  void principal.offsetWidth;
-  principal.classList.add("pop");
-
-}
-
-/* ========================================== ÉTAT DE CONNEXION ========================================== */
-
-async function chargerEtatConnexion() {
-  try {
-    utilisateurConnecte = await account.get();
-
-    document.getElementById("authSection").style.display = "none";
-    document.getElementById("resetSection").style.display = "none";
-    document.getElementById("profilConnecte").style.display = "block";
-
-    await chargerAbonnement(utilisateurConnecte.$id);
-
-    // Le pays est détecté par le serveur ; les villes de ce pays sont chargées ensuite
-    await chargerMonPays();
-
-    await chargerProfilUtilisateur();
-
-  } catch (erreur) {
-    utilisateurConnecte = null;
-
-    const enReinitialisation = document.getElementById("resetSection").style.display === "block";
-
-    document.getElementById("authSection").style.display = enReinitialisation ? "none" : "block";
-    document.getElementById("profilConnecte").style.display = "none";
-    afficherAbonnement(null);
-  }
-}
-
-
-/* ========================================== ACHAT DE PREMIUM ========================================== */
-
-function ouvrirPaiement(plan) {
-  if (!PLANS[plan]) return;
-
-  planSelectionne = plan;
-  prixSelectionne = PLANS[plan].prix;
-
-  document.getElementById("selectedPlan").textContent = PLANS[plan].nom;
-  document.getElementById("selectedPrice").textContent = formaterPrix(prixSelectionne) + " FCFA";
-
-  // Remise à zéro du bouton et du message d'erreur (si on rouvre la fenêtre)
-  const bouton = document.getElementById("btnPayer");
-  bouton.disabled = false;
-  bouton.textContent = "Continuer vers le paiement";
-  document.getElementById("paymentError").classList.remove("show");
-
-  document.getElementById("paymentModal").classList.add("show");
-}
-
-function formaterPrix(prix) {
-  return Number(prix).toLocaleString("fr-FR");
-}
-
-async function continuerPaiement() {
-  const bouton = document.getElementById("btnPayer");
-  const erreur = document.getElementById("paymentError");
-
-  erreur.classList.remove("show");
-  bouton.disabled = true;
-  bouton.textContent = "Préparation du paiement...";
-
-  try {
-    // Le serveur calcule le prix et crée la commande : la page n'envoie que le nom de la formule
-    const resultat = await appelerFonction({
-      action: "creerCommandePremium",
-      plan: planSelectionne
-    });
-
-    if (!resultat.paymentUrl) {
-      throw new Error("Impossible de démarrer le paiement.");
-    }
-
-    // Redirection vers la page de paiement sécurisée
-    window.location.href = resultat.paymentUrl;
-
-  } catch (e) {
-    erreur.textContent = e.message || "Impossible de démarrer le paiement.";
-    erreur.classList.add("show");
-    bouton.disabled = false;
-    bouton.textContent = "Continuer vers le paiement";
-  }
-}
-
-// Au retour du paiement : on attend la confirmation du serveur avant d'annoncer Premium
-async function verifierRetourPaiement() {
-  const parametres = new URLSearchParams(window.location.search);
-  const retour = parametres.get("paiement");
-  const commandeId = parametres.get("commande");
-
-  if (!retour) return;
-
-  // On nettoie l'adresse pour ne pas refaire la vérification au rechargement
-  window.history.replaceState({}, document.title, window.location.pathname);
-
-  if (retour === "annule") {
-    alert("Paiement annulé. Aucun abonnement n'a été activé.");
-    return;
-  }
-
-  if (retour !== "ok" || !commandeId || !utilisateurConnecte) return;
-
-  // La confirmation arrive en quelques secondes : on la guette pendant 1 minute
-  for (let essai = 0; essai < 12; essai++) {
-    try {
-      const resultat = await appelerFonction({
-        action: "statutCommande",
-        commandeId: commandeId
-      });
-
-      if (resultat.statut === "confirme") {
-        // Petite pause : le serveur active Premium juste après avoir confirmé la commande
-        await new Promise(function (resolve) { setTimeout(resolve, 1500); });
-        await chargerAbonnement(utilisateurConnecte.$id);
-        alert("✅ Paiement confirmé ! Premium est activé.");
-        return;
-      }
-
-      if (resultat.statut === "echoue") {
-        alert("Le paiement n'a pas abouti. Aucun abonnement n'a été activé.");
-        return;
-      }
-    } catch (e) {}
-
-    await new Promise(function (resolve) { setTimeout(resolve, 5000); });
-  }
-
-  alert("Paiement en cours de confirmation. Premium sera activé dès qu'il sera confirmé.");
-}
-
-
-/* ========================================== MODALES ========================================== */
-
-function fermerModal(id) {
-  const modal = document.getElementById(id);
-  if (modal) modal.classList.remove("show");
-}
-
-document.addEventListener("click", function (event) {
-  if (event.target.classList.contains("modal")) {
-    event.target.classList.remove("show");
-  }
+  help.hidden = false;
+  help.textContent =
+    "L’installation directe n’est pas disponible pour le moment. Ouvre le menu ⋮ de Chrome puis choisis « Installer l’application ».";
 });
+  
 
+  laterBtn.addEventListener("click", () => {
+    box.hidden = true;
+  });
 
-/* ========================================== INITIALISATION ========================================== */
-
-document.addEventListener("DOMContentLoaded", async function () {
-  initialiserEditeurMasque(); // active le déplacement de l'emoji au doigt
-  await chargerPays();
-  await verifierRetourEmail();
-  await chargerEtatConnexion();
-  await verifierRetourPaiement();
-});
-
+})();
 </script>
-
 </body>
 </html>
