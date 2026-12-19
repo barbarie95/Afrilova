@@ -43,6 +43,12 @@ header{
  border-radius:20px;font-size:13px;font-weight:bold;white-space:nowrap
 }
 
+.solde.premium{background:#ffd76a40;border-color:#ffd76a99}
+.pending-payment{margin-top:14px;padding:12px;border-radius:14px;background:#fff8e6;border:1px solid #f3dfa2;font-size:13px;line-height:1.5}
+.pending-payment[hidden]{display:none}
+.pending-payment p{margin-bottom:10px}
+.plan-badge-note{margin-top:8px;font-size:12px;opacity:.95}
+
 /* ===== Contenu ===== */
 .container{width:100%;max-width:700px;margin:auto;padding:20px 14px 30px}
 h1{color:#087557;font-size:25px;margin-bottom:7px;animation:in .5s ease both}
@@ -316,8 +322,8 @@ h1{color:#087557;font-size:25px;margin-bottom:7px;animation:in .5s ease both}
 <img class="logo-img" src="logo.png" alt="Logo Afrilova" onerror="this.style.display='none'">
 <div class="logo">Afrilova ❤️</div>
 </div>
-<!-- MODIFIÉ : points en 💎 comme sur l'accueil ("1 point" / "2 points" géré par le script) -->
-<div class="solde">💎 <span id="headerPoints">-</span> <span id="headerLabel">point</span></div>
+<!-- MODIFIÉ : badge Gratuit / Premium (remplace le solde de points) -->
+<div class="solde" id="headerPlan">Gratuit</div>
 </header>
 
 <main class="container">
@@ -465,7 +471,7 @@ h1{color:#087557;font-size:25px;margin-bottom:7px;animation:in .5s ease both}
 <h1>👤 Mon profil</h1>
 
 <p class="intro">
-Gérez vos informations personnelles et votre solde de points.
+Gérez vos informations personnelles et votre abonnement.
 </p>
 
 <div class="verify-banner" id="verifyBanner" style="display:none">
@@ -557,79 +563,64 @@ Cliquez ci-dessous pour commencer.
 </section>
 
 <section class="points-card">
-<!-- MODIFIÉ : 💎 devant "Mon solde" -->
-<div class="points-title">💎 Mon solde</div>
-<div class="points-number" id="mainPoints">0 point</div>
-<div class="points-description">
-Les points permettent d'envoyer des demandes de discussion
-et d'utiliser l'Aide à la discussion.
+<div class="points-title">✨ Mon abonnement</div>
+<div class="points-number" id="mainPlan">Gratuit</div>
+<div class="points-description" id="planDescription">
+Passez à Premium pour profiter de tout Afrilova, sans publicité.
 </div>
 </section>
 
-<section class="section-card">
-<!-- MODIFIÉ : 💎 à la place de ⭐ -->
-<h2>💎 Acheter des points</h2>
+<section class="section-card" id="premium">
+<h2>✨ Passer à Premium</h2>
 <p class="section-description">
-Choisissez un pack avantageux, ou achetez exactement le nombre
-de points dont vous avez besoin (1 point = 200 FCFA à l'unité).
+Paiement unique en Mobile Money pour la durée choisie,
+sans renouvellement automatique. Si vous êtes déjà Premium,
+la durée s'ajoute à celle qu'il vous reste.
 </p>
 
 <div class="packs">
-<button type="button" class="pack" onclick="ouvrirPaiement(7,1000)">
-<div class="pack-info"><strong>7 points</strong><small>Pour commencer à utiliser la plateforme</small></div>
+<button type="button" class="pack" onclick="ouvrirPaiement('mensuel')">
+<div class="pack-info"><strong>Premium · 1 mois</strong><small>30 jours, sans publicité</small></div>
 <div class="pack-price">1 000 FCFA</div>
 </button>
 
-<button type="button" class="pack" onclick="ouvrirPaiement(14,2000)">
-<div class="pack-info"><strong>14 points</strong><small>Pour plusieurs demandes et aides</small></div>
-<div class="pack-price">2 000 FCFA</div>
-</button>
-
-<button type="button" class="pack" onclick="ouvrirPaiement(28,4000)">
-<div class="pack-info"><strong>28 points</strong><small>Pour une utilisation plus régulière</small></div>
-<div class="pack-price">4 000 FCFA</div>
+<button type="button" class="pack" onclick="ouvrirPaiement('annuel')">
+<div class="pack-info"><strong>Premium · 1 an</strong><small>365 jours · 4 000 FCFA d'économie</small></div>
+<div class="pack-price">8 000 FCFA</div>
 </button>
 </div>
 
-<div class="divider-text">ou</div>
-
-<div class="custom-amount-box">
-<strong style="font-size:13px;color:#17352C">Choisir mon propre montant</strong>
-
-<div class="custom-amount-row">
-<input
-  type="number"
-  id="customPointsInput"
-  min="1"
-  max="500"
-  value="1"
-  oninput="mettreAJourPrixPersonnalise()"
-  onchange="corrigerChampPersonnalise()">
-<span class="custom-amount-price" id="customPointsPrice">200 FCFA</span>
+<div class="pending-payment" id="paiementEnAttente" hidden>
+<p>⏳ Un paiement est en attente de confirmation. S'il est terminé, Premium s'active automatiquement dès votre retour dans Afrilova.</p>
+<button type="button" class="continue-payment" onclick="verifierPaiementEnAttente(false)">J'ai payé : vérifier mon paiement</button>
 </div>
-
-<button type="button" class="custom-amount-button" onclick="ouvrirPaiementPersonnalise()">
-Acheter ce montant
-</button>
-
-</div>
-
 </section>
 
 <section class="section-card">
-<h2>💡 À quoi servent les points ?</h2>
+<h2>💡 Gratuit ou Premium ?</h2>
 <p class="section-description">
-Les points sont utilisés uniquement lorsque vous effectuez
-certaines actions sur la plateforme.
+Voici ce que comprend chaque formule.
 </p>
 <div class="usage-list">
 <div class="usage-item">
 <div class="usage-icon">💬</div>
-<div class="usage-text"><strong>Envoyer une demande de discussion</strong><small>1 point · 200 FCFA</small></div>
+<div class="usage-text"><strong>Gratuit</strong><small>Conversation · demandes de discussion simples (3 par jour) · avec publicités</small></div>
+</div>
+<div class="usage-item">
+<div class="usage-icon">🚫</div>
+<div class="usage-text"><strong>Premium : sans publicité</strong><small>Aucune pub dans l'application</small></div>
 </div>
 <div class="usage-item">
 <div class="usage-icon">💡</div>
-<div class="usage-text"><strong>Aide à la discussion</strong><small>1 point · 200 FCFA par utilisation</small></div>
+<div class="usage-text"><strong>Premium : aide à la discussion</strong><small>Des idées de réponses grâce à l'IA</small></div>
+</div>
+<div class="usage-item">
+<div class="usage-icon">⚡</div>
+<div class="usage-text"><strong>Premium : demandes prioritaires</strong><small>Vos demandes passent en premier</small></div>
+</div>
+<div class="usage-item">
+<div class="usage-icon">💖</div>
+<div class="usage-text"><strong>Premium : analyse de compatibilité</strong><small>Trouvez des profils qui vous correspondent</small></div>
 </div>
 </div>
 </section>
@@ -637,7 +628,7 @@ certaines actions sur la plateforme.
 <section class="section-card">
 <h2>🔐 Sécurité</h2>
 <p class="section-description">
-Vos informations et votre solde sont protégés par notre
+Vos informations et vos paiements sont protégés par notre
 système de compte. Les opérations importantes sont
 vérifiées côté serveur.
 </p>
@@ -802,16 +793,17 @@ sur votre visage. Réglez sa taille avec le curseur.
 
 <button type="button" class="close-button" onclick="fermerModal('paymentModal')">×</button>
 
-<h2>💳 Acheter des points</h2>
+<h2>💳 Passer à Premium</h2>
 
 <div class="payment-info">
-<p>Vous avez sélectionné <strong id="selectedPoints">5 points</strong> pour <strong id="selectedPrice">1 000 FCFA</strong>.</p>
+<p>Vous avez sélectionné <strong id="selectedPlan">Premium · 1 mois</strong> pour <strong id="selectedPrice">1 000 FCFA</strong>.</p>
 </div>
 
 <p class="section-description">
 Le paiement se fait en Mobile Money (Orange Money, Wave, MTN, Moov...)
-sur une page de paiement sécurisée. Le solde sera crédité uniquement
-après confirmation réelle du paiement.
+sur une page de paiement sécurisée. Une fois le paiement effectué,
+revenez dans Afrilova : Premium s'active automatiquement dès que le
+paiement est confirmé.
 </p>
 
 <div class="auth-error" id="paymentError"></div>
@@ -848,22 +840,13 @@ const APPWRITE_BUCKET_PHOTOS = "6aad2a754e0e095d6a9a";
 const TABLE_PROFILS = "6aac2b35002a0debbb85";
 const TABLE_PAYS = "pays";
 const TABLE_VILLES = "villes";
-const TABLE_POINTS = "points";
+const TABLE_ABONNEMENTS = "abonnements";
 
-const PRIX_PAR_POINT = 200;
-
-// Limites d'un achat de points (même règle que sur le serveur)
-// Pour changer le minimum : modifier POINTS_MIN_ACHAT ici ET POINTS_MIN_PAR_ACHAT
-// dans backend/index.js, et dans le champ HTML (min et value).
-const POINTS_MIN_ACHAT = 1;
-const POINTS_MAX_ACHAT = 500;
-
-// Prix des packs : même règle que sur le serveur
-const PACKS = { 7: 1000, 14: 2000, 28: 4000 };
-
-function prixPourPoints(nombre) {
-  return PACKS[nombre] || nombre * PRIX_PAR_POINT;
-}
+// Formules Premium (mêmes prix que sur le serveur : le serveur recalcule toujours le montant)
+const PLANS = {
+  mensuel: { nom: "Premium · 1 mois", prix: 1000 },
+  annuel:  { nom: "Premium · 1 an",   prix: 8000 }
+};
 
 const client = new Appwrite.Client();
 client.setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID);
@@ -903,7 +886,7 @@ let paysDisponibles = [];
 let villesDisponibles = [];
 let paysUtilisateur = null; // pays détecté par le serveur d'après l'adresse IP
 let photoFichierSelectionne = null;
-let nombrePointsSelectionne = 0;
+let planSelectionne = "";
 let prixSelectionne = 0;
 
 // État du masque de visage
@@ -1741,7 +1724,7 @@ async function enregistrerProfil(event) {
     document.getElementById("btnMasquer").style.display = "none";
 
     await chargerProfilUtilisateur();
-    await chargerSoldePoints(utilisateurConnecte.$id);
+    await chargerAbonnement(utilisateurConnecte.$id);
     fermerModal("editProfileModal");
     alert("Votre profil a été enregistré. Il sera visible après validation.");
 
@@ -1841,37 +1824,43 @@ function afficherProfil() {
 }
 
 
-/* ========================================== POINTS ========================================== */
+/* ========================================== ABONNEMENT ========================================== */
 
-async function chargerSoldePoints(userId) {
+async function chargerAbonnement(userId) {
   try {
     const reponse = await tablesDB.listRows({
       databaseId: APPWRITE_DATABASE_ID,
-      tableId: TABLE_POINTS,
+      tableId: TABLE_ABONNEMENTS,
       queries: [Appwrite.Query.equal("userId", userId), Appwrite.Query.limit(1)]
     });
 
-    const solde = reponse.total > 0 ? reponse.rows[0].solde : 0;
-    afficherSolde(solde || 0);
+    const fin = reponse.total > 0 ? reponse.rows[0].premiumJusqua : null;
+    afficherAbonnement(fin);
 
   } catch (erreur) {
-    console.error("Erreur chargement points :", erreur);
-    afficherSolde(0);
+    console.error("Erreur chargement abonnement :", erreur);
+    afficherAbonnement(null);
   }
 }
 
-// MODIFIÉ : "💎 1 point" / "💎 2 points" comme sur l'accueil, avec une petite animation
-function afficherSolde(points) {
+// Affiche Gratuit ou Premium (avec la date de fin) en haut et dans la carte
+function afficherAbonnement(premiumJusqua) {
 
-  const n = Number(points) || 0;
+  const fin = premiumJusqua ? new Date(premiumJusqua) : null;
+  const actif = !!fin && fin.getTime() > Date.now();
 
-  document.getElementById("headerPoints").textContent = n;
-  document.getElementById("headerLabel").textContent = n > 1 ? "points" : "point";
+  const badge = document.getElementById("headerPlan");
+  badge.textContent = actif ? "✨ Premium" : "Gratuit";
+  badge.classList.toggle("premium", actif);
 
-  const principal = document.getElementById("mainPoints");
-  principal.textContent = n + (n > 1 ? " points" : " point");
+  const principal = document.getElementById("mainPlan");
+  principal.textContent = actif ? "✨ Premium" : "Gratuit";
 
-  // Animation quand le solde s'affiche
+  document.getElementById("planDescription").textContent = actif
+    ? "Actif jusqu'au " + fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + ". Merci de votre soutien !"
+    : "Passez à Premium pour profiter de tout Afrilova, sans publicité.";
+
+  // Petite animation quand l'état s'affiche
   principal.classList.remove("pop");
   void principal.offsetWidth;
   principal.classList.add("pop");
@@ -1888,7 +1877,7 @@ async function chargerEtatConnexion() {
     document.getElementById("resetSection").style.display = "none";
     document.getElementById("profilConnecte").style.display = "block";
 
-    await chargerSoldePoints(utilisateurConnecte.$id);
+    await chargerAbonnement(utilisateurConnecte.$id);
 
     // Le pays est détecté par le serveur ; les villes de ce pays sont chargées ensuite
     await chargerMonPays();
@@ -1902,61 +1891,21 @@ async function chargerEtatConnexion() {
 
     document.getElementById("authSection").style.display = enReinitialisation ? "none" : "block";
     document.getElementById("profilConnecte").style.display = "none";
-    document.getElementById("headerPoints").textContent = "-";
+    afficherAbonnement(null);
   }
 }
 
 
-/* ========================================== ACHAT DE POINTS (packs + montant personnalisé) ========================================== */
+/* ========================================== ACHAT DE PREMIUM ========================================== */
 
-function mettreAJourPrixPersonnalise() {
+function ouvrirPaiement(plan) {
+  if (!PLANS[plan]) return;
 
-  const input = document.getElementById("customPointsInput");
-  let nombre = parseInt(input.value, 10);
+  planSelectionne = plan;
+  prixSelectionne = PLANS[plan].prix;
 
-  if (!nombre || nombre < POINTS_MIN_ACHAT) nombre = POINTS_MIN_ACHAT;
-  if (nombre > POINTS_MAX_ACHAT) nombre = POINTS_MAX_ACHAT;
-
-  // Le champ n'est plus réécrit pendant la saisie,
-  // sinon on ne peut pas effacer le chiffre pour en taper un autre.
-  const prix = prixPourPoints(nombre);
-
-  document.getElementById("customPointsPrice").textContent =
-    formaterPrix(prix) + " FCFA";
-
-}
-
-// Corrige la valeur du champ quand la saisie est terminée
-function corrigerChampPersonnalise() {
-
-  const input = document.getElementById("customPointsInput");
-  let nombre = parseInt(input.value, 10);
-
-  if (!nombre || nombre < POINTS_MIN_ACHAT) nombre = POINTS_MIN_ACHAT;
-  if (nombre > POINTS_MAX_ACHAT) nombre = POINTS_MAX_ACHAT;
-
-  input.value = nombre;
-  mettreAJourPrixPersonnalise();
-
-}
-
-function ouvrirPaiementPersonnalise() {
-
-  corrigerChampPersonnalise(); // valeur toujours entre le minimum et le maximum
-
-  const nombre = parseInt(document.getElementById("customPointsInput").value, 10) || POINTS_MIN_ACHAT;
-  const prix = prixPourPoints(nombre);
-
-  ouvrirPaiement(nombre, prix);
-
-}
-
-function ouvrirPaiement(nombrePoints, prix) {
-  nombrePointsSelectionne = nombrePoints;
-  prixSelectionne = prix;
-
-  document.getElementById("selectedPoints").textContent = nombrePoints + " points";
-  document.getElementById("selectedPrice").textContent = formaterPrix(prix) + " FCFA";
+  document.getElementById("selectedPlan").textContent = PLANS[plan].nom;
+  document.getElementById("selectedPrice").textContent = formaterPrix(prixSelectionne) + " FCFA";
 
   // Remise à zéro du bouton et du message d'erreur (si on rouvre la fenêtre)
   const bouton = document.getElementById("btnPayer");
@@ -1980,15 +1929,18 @@ async function continuerPaiement() {
   bouton.textContent = "Préparation du paiement...";
 
   try {
-    // Le serveur calcule le prix et crée la commande : la page n'envoie que le nombre de points
+    // Le serveur calcule le prix et crée la commande : la page n'envoie que le nom de la formule
     const resultat = await appelerFonction({
-      action: "creerCommandePoints",
-      points: nombrePointsSelectionne
+      action: "creerCommandePremium",
+      plan: planSelectionne
     });
 
     if (!resultat.paymentUrl) {
       throw new Error("Impossible de démarrer le paiement.");
     }
+
+    // On retient la commande : au retour dans l'app, on vérifie le paiement tout seul
+    memoriserPaiement(resultat.commandeId);
 
     // Redirection vers la page de paiement sécurisée
     window.location.href = resultat.paymentUrl;
@@ -2001,7 +1953,107 @@ async function continuerPaiement() {
   }
 }
 
-// Au retour du paiement : on attend la confirmation du serveur avant d'annoncer les points
+/* ========================================== SUIVI DU PAIEMENT EN ATTENTE ========================================== */
+
+// La commande en cours est gardée dans le téléphone. Dès que l'utilisateur revient
+// dans Afrilova (bouton retour, fermeture de la page de paiement, changement d'application),
+// on vérifie son statut et on active l'affichage Premium sans qu'il ait rien à faire.
+
+const CLE_PAIEMENT_EN_ATTENTE = "afrilovaPaiementEnAttente";
+const DUREE_MAX_ATTENTE = 3 * 60 * 60 * 1000;
+
+let verificationPaiementEnCours = false;
+
+function memoriserPaiement(commandeId) {
+  try {
+    localStorage.setItem(
+      CLE_PAIEMENT_EN_ATTENTE,
+      JSON.stringify({ id: String(commandeId || ""), date: Date.now() })
+    );
+  } catch (e) {}
+}
+
+function oublierPaiement() {
+  try { localStorage.removeItem(CLE_PAIEMENT_EN_ATTENTE); } catch (e) {}
+  majBandeauPaiement();
+}
+
+function lirePaiementEnAttente() {
+  try {
+    const valeur = JSON.parse(localStorage.getItem(CLE_PAIEMENT_EN_ATTENTE) || "null");
+
+    if (valeur && valeur.id && Date.now() - valeur.date < DUREE_MAX_ATTENTE) {
+      return valeur;
+    }
+
+    localStorage.removeItem(CLE_PAIEMENT_EN_ATTENTE);
+  } catch (e) {}
+
+  return null;
+}
+
+function majBandeauPaiement() {
+  const bandeau = document.getElementById("paiementEnAttente");
+  if (bandeau) bandeau.hidden = !lirePaiementEnAttente();
+}
+
+async function verifierPaiementEnAttente(silencieux) {
+  const attente = lirePaiementEnAttente();
+
+  if (!attente) {
+    majBandeauPaiement();
+    if (!silencieux) alert("Aucun paiement en attente.");
+    return;
+  }
+
+  if (!utilisateurConnecte || verificationPaiementEnCours) return;
+
+  verificationPaiementEnCours = true;
+
+  try {
+    const resultat = await appelerFonction({
+      action: "statutCommande",
+      commandeId: attente.id
+    });
+
+    if (resultat.statut === "confirme") {
+      oublierPaiement();
+
+      // Premium est activé juste après la confirmation : on laisse quelques secondes au serveur
+      for (let essai = 0; essai < 4; essai++) {
+        await new Promise(function (resolve) { setTimeout(resolve, 1500); });
+        await chargerAbonnement(utilisateurConnecte.$id);
+
+        if (document.getElementById("headerPlan").classList.contains("premium")) break;
+      }
+
+      alert("✅ Paiement confirmé ! Premium est activé.");
+
+    } else if (resultat.statut === "echoue") {
+      oublierPaiement();
+      alert("Le paiement n'a pas abouti. Aucun abonnement n'a été activé.");
+
+    } else if (!silencieux) {
+      alert("Paiement pas encore confirmé. Réessayez dans quelques instants.");
+    }
+
+  } catch (e) {
+    if (!silencieux) alert(e.message || "Vérification impossible pour le moment.");
+
+  } finally {
+    verificationPaiementEnCours = false;
+  }
+}
+
+// Retour dans l'application : on vérifie
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) verifierPaiementEnAttente(true);
+});
+window.addEventListener("pageshow", function () { verifierPaiementEnAttente(true); });
+window.addEventListener("focus", function () { verifierPaiementEnAttente(true); });
+
+
+// Au retour du paiement : on attend la confirmation du serveur avant d'annoncer Premium
 async function verifierRetourPaiement() {
   const parametres = new URLSearchParams(window.location.search);
   const retour = parametres.get("paiement");
@@ -2013,7 +2065,8 @@ async function verifierRetourPaiement() {
   window.history.replaceState({}, document.title, window.location.pathname);
 
   if (retour === "annule") {
-    alert("Paiement annulé. Aucun point n'a été ajouté.");
+    oublierPaiement();
+    alert("Paiement annulé. Aucun abonnement n'a été activé.");
     return;
   }
 
@@ -2028,13 +2081,17 @@ async function verifierRetourPaiement() {
       });
 
       if (resultat.statut === "confirme") {
-        await chargerSoldePoints(utilisateurConnecte.$id);
-        alert("✅ Paiement confirmé ! " + resultat.points + " point(s) ajouté(s).");
+        oublierPaiement();
+        // Petite pause : le serveur active Premium juste après avoir confirmé la commande
+        await new Promise(function (resolve) { setTimeout(resolve, 1500); });
+        await chargerAbonnement(utilisateurConnecte.$id);
+        alert("✅ Paiement confirmé ! Premium est activé.");
         return;
       }
 
       if (resultat.statut === "echoue") {
-        alert("Le paiement n'a pas abouti. Aucun point n'a été ajouté.");
+        oublierPaiement();
+        alert("Le paiement n'a pas abouti. Aucun abonnement n'a été activé.");
         return;
       }
     } catch (e) {}
@@ -2042,7 +2099,7 @@ async function verifierRetourPaiement() {
     await new Promise(function (resolve) { setTimeout(resolve, 5000); });
   }
 
-  alert("Paiement en cours de confirmation. Vos points seront ajoutés dès qu'il sera confirmé.");
+  alert("Paiement en cours de confirmation. Premium sera activé dès qu'il sera confirmé.");
 }
 
 
@@ -2067,7 +2124,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   await chargerPays();
   await verifierRetourEmail();
   await chargerEtatConnexion();
+  majBandeauPaiement();
   await verifierRetourPaiement();
+  await verifierPaiementEnAttente(true);
 });
 
 </script>
