@@ -17,7 +17,8 @@ button{font:inherit;cursor:pointer}
 
 header{background:linear-gradient(135deg,var(--vf),var(--v),var(--m));color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 15px #159b7225}
 .logo{font-size:20px;font-weight:bold}
-.points{background:#ffffff2b;border:1px solid #ffffff40;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:bold}
+.points{background:#ffffff2b;border:1px solid #ffffff40;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:bold;color:#fff;text-decoration:none;display:inline-block}
+.points.premium{background:#ffd76a40;border-color:#ffd76a99}
 
 main{max-width:700px;margin:auto;padding:17px 14px}
 .back{display:inline-block;color:var(--vf);text-decoration:none;font-size:14px;font-weight:bold;margin-bottom:13px}
@@ -68,7 +69,7 @@ main{max-width:700px;margin:auto;padding:17px 14px}
 
 <header>
 <div class="logo">💚 Affrilova</div>
-<div class="points">⭐ <span id="headerPoints">-</span> points</div>
+<a class="points" id="badgePlan" href="profil.html">Gratuit</a>
 </header>
 
 <main>
@@ -142,7 +143,7 @@ const DATABASE="6aac2a200000e6be5877";
 const PROFILS="6aac2b35002a0debbb85";
 const PAYS="pays";
 const VILLES="villes";
-const POINTS="points";
+const ABONNEMENTS="abonnements";
 const DEMANDES="demandes";
 const CONVERSATIONS="conversations";
 const FUNCTION_ID="6aaf8d3fdb99e41f0aaf";
@@ -157,7 +158,7 @@ const tables=new Appwrite.TablesDB(client);
 const storage=new Appwrite.Storage(client);
 const functions=new Appwrite.Functions(client);
 
-let me=null,profil=null,solde=0,pays=[],villes=[];
+let me=null,profil=null,estPremium=false,pays=[],villes=[];
 
 const relations={
 mariage:"💍 Mariage",
@@ -220,20 +221,25 @@ fileId:id
 });
 }
 
-async function chargerSolde(){
-if(!me)return;
+async function chargerStatut(){
+estPremium=false;
+if(me){
 try{
 let r=await tables.listRows({
 databaseId:DATABASE,
-tableId:POINTS,
+tableId:ABONNEMENTS,
 queries:[
 Appwrite.Query.equal("userId",me.$id),
 Appwrite.Query.limit(1)
 ]
 });
-solde=r.total?r.rows[0].solde||0:0;
-}catch(e){solde=0}
-document.getElementById("headerPoints").textContent=solde;
+const fin=r.total?r.rows[0].premiumJusqua:null;
+estPremium=!!fin&&new Date(fin).getTime()>Date.now();
+}catch(e){estPremium=false}
+}
+const badge=document.getElementById("badgePlan");
+badge.textContent=estPremium?"✨ Premium":"Gratuit";
+badge.classList.toggle("premium",estPremium);
 }
 
 function afficherProfil(){
@@ -439,21 +445,6 @@ async function preparerActions(){
   }
 
 
-  if(solde<1){
-
-    box.innerHTML=`
-      <p class="note">
-        Il vous faut au moins 1 point pour envoyer une demande.
-      </p>
-      <a class="link" href="profil.html">
-        ⭐ Acheter des points
-      </a>
-    `;
-
-    return;
-  }
-
-
   box.innerHTML=`
     <p class="note">
       Vous pouvez envoyer une demande pour commencer une discussion.
@@ -465,27 +456,22 @@ async function preparerActions(){
         class="btn normal"
         id="btnNormal"
         onclick="envoyerDemande(false)">
-        💬 Demande normale — 1 point
+        💬 Demande de discussion
       </button>
 
       <button
         class="btn priority"
         id="btnPrioritaire"
-        ${solde<2?"disabled":""}
         onclick="envoyerDemande(true)">
-        ⭐ Demande prioritaire — 2 points
+        ${estPremium?"⭐ Demande prioritaire":"🔒 Demande prioritaire (Premium)"}
       </button>
 
     </div>
 
-    <p class="hint">
-      Solde actuel : ${solde} point${solde>1?"s":""}.
-    </p>
-
     <div class="priority-info">
-      ⭐ La demande prioritaire coûte 2 points et est enregistrée
-      comme prioritaire.
-      ${solde<2?" Vous avez besoin de 2 points pour l'utiliser.":""}
+      ${estPremium
+        ?"⭐ Votre demande prioritaire est mise en avant auprès de la personne."
+        :"Gratuit : 3 demandes de discussion par jour. Les demandes prioritaires sont réservées aux membres <a href=\"profil.html#premium\">Premium</a>."}
     </div>
   `;
 }
@@ -493,13 +479,14 @@ async function preparerActions(){
 
 async function envoyerDemande(prioritaire){
 
-  const cout=prioritaire?2:1;
+  if(prioritaire&&!estPremium){
 
-  if(solde<cout){
-
-    alert(
-      "Vous n'avez pas assez de points pour cette demande."
-    );
+    if(confirm(
+      "Les demandes prioritaires sont réservées aux membres Premium.\n\n"
+      +"Découvrir Premium ?"
+    )){
+      location.href="profil.html#premium";
+    }
 
     return;
   }
@@ -511,9 +498,7 @@ async function envoyerDemande(prioritaire){
     (prioritaire
       ?"Envoyer une demande prioritaire"
       :"Envoyer une demande de discussion")
-    +" à "+nom+" ?\n\n"
-    +"Coût : "+cout+" point"
-    +(cout>1?"s":"")+"."
+    +" à "+nom+" ?"
   );
 
   if(!ok)return;
@@ -536,39 +521,22 @@ async function envoyerDemande(prioritaire){
 
   try{
 
-    const resultat=await appelerFonction({
+    /*
+      Le serveur reste la source de vérité : il vérifie lui-même
+      le statut Premium et la limite quotidienne.
+    */
+
+    await appelerFonction({
 
       action:"envoyerDemande",
+
+      destinataireId:profil.userId,
 
       peerId:profil.userId,
 
       prioritaire:prioritaire
 
     });
-
-
-    /*
-      Le backend reste la source de vérité.
-      Si un nouveau solde est renvoyé,
-      on l'utilise directement.
-    */
-
-    if(resultat.nouveauSolde!==undefined){
-
-      solde=Number(
-        resultat.nouveauSolde
-      );
-
-    }else{
-
-      solde-=cout;
-
-    }
-
-
-    document.getElementById(
-      "headerPoints"
-    ).textContent=solde;
 
 
     succes(
@@ -590,7 +558,7 @@ async function envoyerDemande(prioritaire){
       e.message
     );
 
-    await chargerSolde();
+    await chargerStatut();
 
     await preparerActions();
 
@@ -679,11 +647,7 @@ async function chargerPage(){
   afficherProfil();
 
 
-  if(me){
-
-    await chargerSolde();
-
-  }
+  await chargerStatut();
 
 
   await preparerActions();
