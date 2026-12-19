@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
-  <link rel="manifest" href="./manifest.json">
+<head>
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#198754">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<head>
   <meta name="google-site-verification" content="A9kz8cMe14gxkXPehm4h5d-hO-vQofH9l71Iavyn0B8" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -96,6 +96,19 @@ main{max-width:900px;margin:auto;padding:16px 13px}
 .nav a span{display:block;font-size:19px;margin-bottom:2px}.nav a.active,.nav a:hover{color:var(--v);background:var(--p)}
 .heart{display:inline-block;animation:heart 2s infinite}
 
+/* AJOUT : badge Gratuit / Premium, cartes publicitaires, résultats */
+a.solde{color:#fff;text-decoration:none;display:inline-block}
+a.solde.premium{background:#ffd76a40;border-color:#ffd76a99}
+.cost a{color:var(--v);font-weight:bold}
+.analyse.verrou{background:#8aa39a}
+.resultat-compatibilite{background:var(--p);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:8px}
+.resultat-compatibilite a{color:var(--v);font-weight:bold}
+.pub{padding:14px}
+.pub-label{font-size:10px;color:var(--g);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.pub-maison{text-align:center;padding:8px 4px 4px}
+.pub-maison h3{font-size:16px;margin-bottom:6px}
+.pub-maison p{font-size:13px;color:var(--g);line-height:1.5;margin-bottom:12px}
+.pub-maison a{display:block;background:var(--v);color:#fff;text-decoration:none;font-weight:bold;padding:12px;border-radius:12px}
 @media(min-width:650px){
 .criteria{grid-template-columns:repeat(3,1fr)}
 }
@@ -117,7 +130,7 @@ main{max-width:900px;margin:auto;padding:16px 13px}
 <img class="logo-img" src="logo.png" alt="Logo Afrilova" onerror="this.style.display='none'">
 <div class="logo">Afrilova ❤️</div>
 </div>
-<div class="solde" id="soldePoints">💎 — point</div>
+<a class="solde" id="badgePlan" href="profil.html">Gratuit</a>
 </div>
 <div class="hero">
 <h1>Trouvez l'amour qui vous correspond <span class="heart">❤️</span></h1>
@@ -204,8 +217,8 @@ main{max-width:900px;margin:auto;padding:16px 13px}
 
 </div>
 
-<button class="analyse" onclick="analyserCompatibilite()">💖 Analyser ma compatibilité</button>
-<div class="cost">Cette analyse coûte 1 point.</div>
+<button class="analyse" id="btnAnalyse" onclick="analyserCompatibilite()">💖 Analyser ma compatibilité</button>
+<div class="cost" id="coutAnalyse"></div>
 <div id="resultatsCompatibilite"></div>
 
 </div>
@@ -247,6 +260,7 @@ const client=new Appwrite.Client()
 
 const db=new Appwrite.Databases(client);
 const account=new Appwrite.Account(client);
+const functions=new Appwrite.Functions(client);
 
 /* AJOUT : noms des villes et des pays, et libellés du type de relation */
 let villesMap={},paysMap={};
@@ -279,18 +293,77 @@ async function user(){
 try{return await account.get()}catch{return null}
 }
 
-async function chargerSolde(){
+/* MODIFIÉ : statut Gratuit / Premium (remplace le solde de points) */
+let estPremium=false;
+
+async function chargerStatut(){
+estPremium=false;
 try{
 const u=await user();
-if(!u)return;
-const r=await db.listDocuments(DATABASE,"points",[
+if(u){
+const r=await db.listDocuments(DATABASE,"abonnements",[
 Appwrite.Query.equal("userId",u.$id),
 Appwrite.Query.limit(1)
 ]);
-const n=r.documents[0]?.solde||0;
-document.getElementById("soldePoints").textContent=
-"💎 "+n+(n==1?" point":" points");
+const fin=r.documents[0]?.premiumJusqua;
+estPremium=!!fin&&new Date(fin).getTime()>Date.now();
+}
 }catch(e){console.log(e)}
+majInterfacePlan();
+}
+
+function majInterfacePlan(){
+const badge=document.getElementById("badgePlan"),
+btn=document.getElementById("btnAnalyse"),
+cout=document.getElementById("coutAnalyse");
+badge.textContent=estPremium?"✨ Premium":"Gratuit";
+badge.classList.toggle("premium",estPremium);
+if(estPremium){
+btn.textContent="💖 Analyser ma compatibilité";
+btn.classList.remove("verrou");
+cout.textContent="Inclus dans ton abonnement Premium ✨";
+}else{
+btn.textContent="🔒 Analyser ma compatibilité";
+btn.classList.add("verrou");
+cout.innerHTML='Réservé aux membres Premium. <a href="profil.html">Découvrir Premium</a>';
+}
+}
+
+/* AJOUT : publicités (comptes gratuits seulement) */
+// Renseigne ces deux valeurs une fois ton compte Google AdSense validé.
+// Tant qu'elles sont vides, une carte « Passe Premium » s'affiche à la place.
+const ADSENSE_CLIENT="";   // exemple : "ca-pub-1234567890123456"
+const ADSENSE_SLOT="";     // exemple : "1234567890"
+const PUB_TOUS_LES=4;      // une carte tous les 4 profils
+
+let adsenseCharge=false;
+function chargerAdsense(){
+if(adsenseCharge||!ADSENSE_CLIENT)return;
+adsenseCharge=true;
+const sc=document.createElement("script");
+sc.async=true;
+sc.crossOrigin="anonymous";
+sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(ADSENSE_CLIENT);
+document.head.appendChild(sc);
+}
+
+function carteAnnonce(){
+if(ADSENSE_CLIENT&&ADSENSE_SLOT){
+return `<article class="card pub"><div class="pub-label">Publicité</div>
+<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADSENSE_CLIENT)}" data-ad-slot="${esc(ADSENSE_SLOT)}" data-ad-format="auto" data-full-width-responsive="true"></ins></article>`;
+}
+return `<article class="card pub"><div class="pub-maison">
+<h3>✨ Profite d'Afrilova sans publicité</h3>
+<p>Avec Premium : aucune pub, aide à la discussion, demandes prioritaires et analyse de compatibilité.</p>
+<a href="profil.html">Découvrir Premium</a></div></article>`;
+}
+
+function activerPublicites(){
+if(!ADSENSE_CLIENT||!ADSENSE_SLOT)return;
+chargerAdsense();
+document.querySelectorAll("#profils ins.adsbygoogle:not([data-ad-status])").forEach(()=>{
+try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.log(e)}
+});
 }
 
 async function chargerBlocages(){
@@ -436,8 +509,12 @@ box.innerHTML='<div class="empty">💚<br><strong>Aucun profil disponible pour l
 return;
 }
 
-box.innerHTML=profils.map(afficherProfil).join("");
+box.innerHTML=profils.map((p,i)=>
+afficherProfil(p,i)+
+(!estPremium&&(i+1)%PUB_TOUS_LES===0&&i<profils.length-1?carteAnnonce():"")
+).join("");
 animerCartes();
+if(!estPremium)activerPublicites();
 
 }catch(e){
 console.error(e);
@@ -445,26 +522,31 @@ box.innerHTML='<div class="error">⚠️ Impossible de charger les profils pour 
 }
 }
 
+/* MODIFIÉ : appel du backend avec la session de l'utilisateur (le serveur lit
+   son identité lui-même, le navigateur n'envoie plus de userId) */
 async function envoyerFonction(data){
 const u=await user();
 if(!u)throw new Error("Vous devez être connecté.");
-const r=await fetch(
-ENDPOINT+"/functions/6aaf8d3fdb99e41f0aaf/executions",
-{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"X-Appwrite-Project":PROJECT
-},
-body:JSON.stringify({...data,userId:u.$id})
+const ex=await functions.createExecution({
+functionId:"6aaf8d3fdb99e41f0aaf",
+body:JSON.stringify(data),
+method:"POST"
 });
-const x=await r.json().catch(()=>({}));
-if(!r.ok)throw new Error(x.message||x.error||"Erreur serveur.");
+let x={};
+try{x=JSON.parse(ex.responseBody||"{}")}catch{}
+if(ex.responseStatusCode>=400||x.ok===false)
+throw new Error(x.message||x.error||"Erreur serveur.");
 return x;
 }
 
 async function analyserCompatibilite(){
 const box=document.getElementById("resultatsCompatibilite");
+
+if(!estPremium){
+box.innerHTML='<div class="resultat-compatibilite">🔒 L\'analyse de compatibilité est réservée aux membres Premium. <a href="profil.html">Découvrir Premium</a></div>';
+return;
+}
+
 box.innerHTML='<div class="resultat-compatibilite">🔎 Analyse en cours…</div>';
 
 try{
@@ -491,18 +573,12 @@ action:"analyserCompatibilite",
 criteres
 });
 
-if(r.nouveauSolde!==undefined){
-document.getElementById("soldePoints").textContent=
-"💎 "+r.nouveauSolde+
-(+r.nouveauSolde===1?" point":" points");
-}
-
 afficherResultats(r);
 
 }catch(e){
 console.error(e);
 box.innerHTML=
-`<div class="resultat-compatibilite">⚠️ ${esc(e.message)}</div>`;
+`<div class="resultat-compatibilite">⚠️ ${esc(e.message)}${/premium/i.test(e.message)?' <a href="profil.html">Découvrir Premium</a>':''}</div>`;
 }
 }
 
@@ -529,7 +605,7 @@ box.innerHTML=html||
 }
 
 document.addEventListener("DOMContentLoaded",async()=>{
-await chargerSolde();
+await chargerStatut();
 await chargerProfils();
 await chargerPays();
 
